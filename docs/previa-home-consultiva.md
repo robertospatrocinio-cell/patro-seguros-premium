@@ -4,7 +4,8 @@
 
 ## O que comparar
 
-- O primeiro contato é com a operação da empresa: hero logístico, conversa com consultor, seis necessidades empresariais, agronegócio e só depois a proteção familiar. A seção familiar também tem atalho no início.
+- O primeiro contato é com pessoas, famílias e empresas. Seguro Auto, Seguro Residencial e Planos de Saúde têm chamada, descrição e acesso direto na abertura, além de links no menu principal. No celular, os três destaques ficam logo após a apresentação, sem precisar abrir o menu.
+- O atalho “Soluções para empresas” leva da abertura às seis especialidades empresariais. A cena logística acompanha essa seção; o agronegócio conserva seção e atalho próprios.
 - O método descreve a conversa e os critérios de comparação, sem prometer aceitação ou resultado. Artigos usam autoria e data do catálogo editorial; o contato usa o número oficial e o formulário existente em `/contato`.
 - Não se alteraram a home pública, os formulários, o endereço cadastral, a configuração de pixels, os dados estruturados ou as rotas públicas de produtos.
 

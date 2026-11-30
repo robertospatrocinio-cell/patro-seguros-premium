@@ -9,7 +9,13 @@ for (const width of [360, 768, 1440]) {
     await page.addInitScript(() => localStorage.setItem("patro-cookies-accepted", "false"));
     await page.goto(new URL("/previa/home-consultiva", origin).href);
     const main = page.locator("main").filter({ has: page.locator("#hc-title") });
-    await expect(main.getByRole("heading", { level: 1 })).toHaveText("Proteção estratégica para o que sua empresa construiu.");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText("Seguros para você, sua família e sua empresa.");
+    const pillars = main.getByRole("region", { name: "Soluções principais" });
+    const products = [["Seguro Auto", "/seguro-auto"], ["Seguro Residencial", "/seguro-residencial"], ["Planos de Saúde", "/planos-de-saude"]] as const;
+    for (const [name, path] of products) {
+      await expect(pillars.getByRole("heading", { name, exact: true })).toBeVisible();
+      await expect(pillars.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", path);
+    }
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const nav = page.getByRole("navigation", { name: "Navegação principal", exact: true });
     if (width < 1160) {
@@ -17,6 +23,9 @@ for (const width of [360, 768, 1440]) {
       await menu.focus(); await page.keyboard.press("Enter");
       await expect(nav).toBeVisible(); await page.keyboard.press("Escape");
       await expect(menu).toBeFocused(); await menu.click();
+    }
+    for (const [name, path] of products) {
+      await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", path);
     }
     await nav.getByRole("link", { name: "Empresas", exact: true }).click();
     await expect(page).toHaveURL(/#empresas$/);

@@ -1,13 +1,19 @@
 export const HOME_REVIEW_PATH = "/previa/home-consultiva";
 
+export const homePillars = [
+  { name: "Seguro Auto", path: "/seguro-auto", description: "Compare franquias, assistência e cobertura para terceiros conforme o uso do seu carro.", action: "Conhecer o Seguro Auto" },
+  { name: "Seguro Residencial", path: "/seguro-residencial", description: "Veja como proteger o imóvel e os bens da sua casa, seja ela própria ou alugada.", action: "Conhecer o Seguro Residencial" },
+  { name: "Planos de Saúde", path: "/planos-de-saude", description: "Confira quais planos incluem os hospitais que você usa e como a coparticipação afeta o custo.", action: "Conhecer os Planos de Saúde" },
+] as const;
+
 export const consultativeNav = [
+  ...homePillars.map(({ name, path }) => [name, path] as const),
   ["Empresas", "#empresas"], ["Agronegócio", "#agronegocio"],
-  ["Pessoas e Famílias", "#familias"], ["Consórcio", "/consorcio"],
-  ["Sobre a Patro", "#sobre"], ["Conteúdos", "#conteudos"], ["Contato", "#contato"],
+  ["Consórcio", "/consorcio"], ["Contato", "#contato"],
 ] as const;
 
 export const method = [
-  ["Entender a operação", "O que você construiu, quem depende da sua atividade e o que merece atenção agora? Esse é o ponto de partida da conversa."],
+  ["Entender sua rotina", "Quais hospitais você quer manter no plano? Quem dirige o carro? De quais veículos a empresa depende? As perguntas mudam conforme o que você quer proteger."],
   ["Mapear necessidades e riscos", "O imóvel, os equipamentos, as pessoas e os compromissos assumidos ajudam a definir as prioridades da análise."],
   ["Comparar alternativas", "Para decidir, é preciso ler propostas lado a lado: quais eventos estão previstos, até que limite, com que franquia e quais são as exclusões."],
   ["Acompanhar a contratação", "Com a alternativa escolhida, o próximo passo é conferir a proposta e combinar com a equipe o acompanhamento adequado à sua necessidade."],
