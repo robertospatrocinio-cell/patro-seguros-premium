@@ -132,7 +132,13 @@ import { LEGACY_BAIRRO_REDIRECTS } from "@/lib/legacyBairroRedirects";
 
 const WhatsAppButton = lazy(() => import("@/components/WhatsAppButton"));
 const CookieBanner = lazy(() => import("@/components/CookieBanner"));
+const HomeConsultivaPreview = lazy(() => import("@/pages/HomeConsultivaPreview"));
 const DroneAgricolaPreview = lazy(() => import("@/pages/DroneAgricolaPreview"));
+import { HOME_REVIEW_PATH } from "@/data/homeConsultiva";
+// No editor, a equipe vê a proposta ao abrir a home. A raiz pública e o
+// prerender local continuam usando Index; a rota explícita serve à revisão local.
+const homeReviewHost = typeof window !== "undefined" && isDronePreviewHost(window.location.hostname);
+const editorHome = homeReviewHost && !["localhost", "127.0.0.1"].includes(window.location.hostname);
 const GarantiaAeroportuariaPreview = lazy(() => import("@/pages/GarantiaAeroportuariaPreview"));
 const ApoliceContratosPreview = lazy(() => import("@/pages/ApoliceContratosPreview"));
 const GuiaAeroportuarioPreview = lazy(() => import("@/pages/GuiaAeroportuarioPreview"));
@@ -626,7 +632,8 @@ const App = () => {
               <ScrollToTop />
               <Suspense fallback={<PageSkeleton />}>
                 <Routes>
-                  <Route path="/" element={<Index />} />
+                  <Route path="/" element={editorHome ? <HomeConsultivaPreview /> : <Index />} />
+                  <Route path={HOME_REVIEW_PATH} element={homeReviewHost ? <HomeConsultivaPreview /> : <NotFound />} />
                   <Route path={DRONE_PREVIEW_PATH} element={<DroneAgricolaPreview />} />
                   <Route path={RETA_PREVIEW_PATH} element={<DroneAgricolaPreview />} />
                 <Route path={B2B_HUB_PATH} element={<SegurosEmpresariaisEspecializados />} />
