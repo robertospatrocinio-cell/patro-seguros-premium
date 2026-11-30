@@ -47,7 +47,7 @@ export default function HomeConsultivaPreview() {
       </section>
       <HomeConsultivaEditorial />
     </main>
-    <footer className="hc-footer"><div className="hc-wrap"><div className="hc-footgrid"><div><strong>{COMPANY.nomeFantasia}</strong><p>Consultoria em seguros, saúde, gestão de riscos e planejamento patrimonial.</p><address>{COMPANY.endereco.logradouro}, {COMPANY.endereco.numero}<br />{COMPANY.endereco.bairro}, {COMPANY.endereco.cidade} – {COMPANY.endereco.estadoSigla}</address></div>
+    <footer className="hc-footer"><div className="hc-wrap"><div className="hc-footgrid"><div><strong>{COMPANY.nomeFantasia}</strong><p>Consultoria em seguros, saúde, gestão de riscos e planejamento patrimonial.</p><address>{COMPANY.endereco.logradouro}, {COMPANY.endereco.numero} – {COMPANY.endereco.complemento}<br />{COMPANY.endereco.bairro}, {COMPANY.endereco.cidade} – {COMPANY.endereco.estadoSigla}</address></div>
       <nav aria-label="Navegação do rodapé">{consultativeNav.map(([name, href]) => <a key={href} href={href}>{name}</a>)}</nav>
       <div><a href={`tel:${COMPANY.telefoneE164}`}>Telefone: {COMPANY.telefone}</a><a href={WHATSAPP_URL_BASE}>WhatsApp: {COMPANY.whatsappFormatado}</a><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a><div className="hc-social">{([['Instagram', COMPANY.redesSociais.instagram], ['LinkedIn', COMPANY.redesSociais.linkedin], ['Facebook', COMPANY.redesSociais.facebook], ['YouTube', COMPANY.redesSociais.youtube]] as const).map(([label, href]) => <a key={label} href={href}>{label}</a>)}</div></div>
     </div><div className="hc-footbase"><span>{COMPANY.razaoSocial}</span><Link to="/politica-privacidade">Política de privacidade</Link></div></div></footer>
