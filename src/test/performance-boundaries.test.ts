@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
+import appSource from "../App.tsx?raw";
 import crmSource from "../pages/CRM.tsx?raw";
 import quoteFormSource from "../components/InsuranceQuoteForm.tsx?raw";
 
 // Guardas de arquitetura: não substituem testes de navegação ou medições
 // no navegador, mas impedem a volta destes carregamentos desnecessários.
+describe("carregamento das páginas públicas", () => {
+  it.each(["Blog", "LpMaquinasEquipamentos", "LpTransportes360"])(
+    "carrega %s pela rota, não na abertura das demais páginas",
+    (page) => {
+      const routeModule = JSON.stringify(`./pages/${page}`);
+      expect(appSource).toContain(`const ${page} = lazyWithRetry(() => import(${routeModule})`);
+      expect(appSource).not.toContain(`from ${routeModule}`);
+    },
+  );
+});
+
 describe("limites de carregamento do CRM", () => {
   it.each([
     "RelationshipModule",

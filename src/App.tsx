@@ -149,7 +149,7 @@ import { GUIA_AEROPORTUARIO_PATH } from "@/data/guiaAeroportuarioRoute";
 
 
 import InsuranceEditorial from "./pages/InsuranceEditorial";
-import Blog from "./pages/Blog";
+const Blog = lazyWithRetry(() => import("./pages/Blog"), "Blog");
 const BlogArticle = lazyWithRetry(() => import("./pages/BlogArticle"), "BlogArticle");
 const BlogCategory = lazyWithRetry(() => import("./pages/BlogCategory"), "BlogCategory");
 const BlogAuthor = lazyWithRetry(() => import("./pages/BlogAuthor"), "BlogAuthor");
@@ -254,8 +254,8 @@ import PlanosSaudeSeniorGuarulhos from "./pages/PlanosSaudeSeniorGuarulhos";
 import PlanoOdontologicoGuarulhos from "./pages/PlanoOdontologicoGuarulhos";
 
 import Index from "./pages/Index";
-import LpMaquinasEquipamentos from "./pages/LpMaquinasEquipamentos";
-import LpTransportes360 from "./pages/LpTransportes360";
+const LpMaquinasEquipamentos = lazyWithRetry(() => import("./pages/LpMaquinasEquipamentos"), "LpMaquinasEquipamentos");
+const LpTransportes360 = lazyWithRetry(() => import("./pages/LpTransportes360"), "LpTransportes360");
 import SolucoesEmpresariais from "./pages/SolucoesEmpresariais";
 import LpSeguroLocadorasEquipamentos from "./pages/lp/SeguroLocadorasEquipamentos";
 import LpSeguroGalpoesCentrosDistribuicao from "./pages/lp/SeguroGalpoesCentrosDistribuicao";

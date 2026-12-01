@@ -1,4 +1,4 @@
-import { useState, useMemo, Fragment, useEffect, useRef } from "react";
+import { useState, useMemo, memo, Fragment, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import ExternalLink from "@/components/ExternalLink";
@@ -121,6 +121,26 @@ const BLOG_FAQS = [
       "Sim. Você pode iniciar a cotação pelo WhatsApp (11) 5199-7500 e receber propostas em até 24h úteis. A contratação segue todas as exigências da seguradora e da SUSEP.",
   },
 ] as const;
+
+const BlogTags = memo(function BlogTags({ selectedTag, setSelectedTag, setSelectedCategory }: {
+  selectedTag: string | null;
+  setSelectedTag: (tag: string | null) => void;
+  setSelectedCategory: (category: string | null) => void;
+}) {
+  return <div className="flex flex-wrap gap-1.5 justify-center" role="group" aria-label="Filtrar por tag">
+    {allTags.map(tag => (
+      <button
+        key={tag}
+        onClick={() => { setSelectedTag(selectedTag === tag ? null : tag); setSelectedCategory(null); }}
+        aria-pressed={selectedTag === tag}
+        aria-label={`Filtrar pela tag ${tag}`}
+        className={`px-2.5 py-1 rounded text-[11px] transition-colors ${selectedTag === tag ? "bg-primary/20 text-primary font-semibold" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
+      >
+        #{tag}
+      </button>
+    ))}
+  </div>;
+});
 
 const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -559,19 +579,7 @@ const Blog = () => {
                 ))}
               </div>
               {/* Tags */}
-              <div className="flex flex-wrap gap-1.5 justify-center" role="group" aria-label="Filtrar por tag">
-                {allTags.map(tag => (
-                  <button
-                    key={tag}
-                    onClick={() => { setSelectedTag(selectedTag === tag ? null : tag); setSelectedCategory(null); }}
-                    aria-pressed={selectedTag === tag}
-                    aria-label={`Filtrar pela tag ${tag}`}
-                    className={`px-2.5 py-1 rounded text-[11px] transition-colors ${selectedTag === tag ? "bg-primary/20 text-primary font-semibold" : "bg-muted/50 text-muted-foreground hover:bg-muted"}`}
-                  >
-                    #{tag}
-                  </button>
-                ))}
-              </div>
+              <BlogTags selectedTag={selectedTag} setSelectedTag={setSelectedTag} setSelectedCategory={setSelectedCategory} />
             </div>
 
             <p className="text-sm text-muted-foreground text-center mb-6" aria-live="polite">

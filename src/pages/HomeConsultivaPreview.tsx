@@ -18,20 +18,24 @@ const business = [
   { name: "Saúde e benefícios empresariais", text: "Compare rede, abrangência, regras de adesão e custos conforme o perfil da equipe.", path: "/plano-saude-empresarial", Icon: HeartPulse },
 ];
 
-export default function HomeConsultivaPreview() {
+function ConsultativeHeader() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  return <div className="hc" id="inicio">
-    <PageMeta title="Prévia da página inicial | Patro Seguros" description="Conheça Seguro Auto, Seguro Residencial e Planos de Saúde, além da consultoria da Patro para empresas, patrimônio e agronegócio." canonicalPath="/" noindex skipBreadcrumb />
-    <div className="hc-review"><div className="hc-wrap"><span>Prévia para revisão</span><a href={`tel:${COMPANY.telefoneE164}`}><Phone size={13} aria-hidden="true" />{COMPANY.telefone}</a></div></div>
-    <header className="hc-header" onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); } }}>
+  return <header className="hc-header" onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); } }}>
       <div className="hc-wrap hc-headrow">
         <a href="#inicio" aria-label="Patro Seguros, início"><img src={COMPANY.logoPath} width="251" height="140" className="hc-logo" alt="Patro Seguros" /></a>
         <nav id="hc-nav" aria-label="Navegação principal" className={open ? "hc-nav hc-open" : "hc-nav"}>{consultativeNav.map(([name, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{name}</a>)}</nav>
         <a className="hc-headcta" href={WHATSAPP_URL_BASE}>Fale com um consultor <ArrowUpRight size={16} aria-hidden="true" /></a>
         <button ref={toggle} type="button" className="hc-menu" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-controls="hc-nav" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
-    </header>
+    </header>;
+}
+
+export default function HomeConsultivaPreview() {
+  return <div className="hc" id="inicio">
+    <PageMeta title="Prévia da página inicial | Patro Seguros" description="Conheça Seguro Auto, Seguro Residencial e Planos de Saúde, além da consultoria da Patro para empresas, patrimônio e agronegócio." canonicalPath="/" noindex skipBreadcrumb />
+    <div className="hc-review"><div className="hc-wrap"><span>Prévia para revisão</span><a href={`tel:${COMPANY.telefoneE164}`}><Phone size={13} aria-hidden="true" />{COMPANY.telefone}</a></div></div>
+    <ConsultativeHeader />
     <main id="main-content" tabIndex={-1}>
       <section className="hc-wrap hc-hero" aria-labelledby="hc-title">
         <div className="hc-lead"><p className="hc-sign">Patro Seguros · Guarulhos</p>
