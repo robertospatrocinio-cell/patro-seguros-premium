@@ -66,6 +66,15 @@
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding-block: clamp(2rem, 4.5vw, 4.25rem);
 }
+.patro-home .home-hero-label::before {
+  content: "";
+  display: inline-block;
+  width: 2rem;
+  height: 2px;
+  margin-inline-end: 0.75rem;
+  vertical-align: middle;
+  background: var(--home-gold);
+}
 .patro-home .home-hero-label {
   color: var(--home-gold);
   font-size: 0.875rem;

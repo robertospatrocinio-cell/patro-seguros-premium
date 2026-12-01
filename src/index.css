@@ -221,7 +221,7 @@ main {
 }
 .patro-site-header > div:nth-child(2) {
   background: rgb(255 255 255 / 98%);
-  border-bottom: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--gold) / 65%);
   box-shadow: 0 6px 24px -20px rgb(19 38 62 / 30%);
 }
 .patro-site-header nav[aria-label="Navegação principal"] > a img {
@@ -255,6 +255,7 @@ main {
   border-top: 1px solid hsl(var(--gold) / 60%);
 }
 .patro-site-footer nav h3 {
+  color: hsl(var(--gold-soft));
   font-size: 0.9375rem;
   font-weight: 500;
   text-transform: none;

@@ -12,7 +12,7 @@
 .hc-review .hc-wrap,.hc-review a,.hc-headrow,.hc-headcta,.hc-cta,.hc-secondary,.hc-trust span,.hc-trust a,.hc-sectionhead,.hc-footbase { display:flex; align-items:center; }
 .hc-review .hc-wrap,.hc-headrow,.hc-sectionhead,.hc-footbase { justify-content:space-between; gap:1rem; }
 .hc-review a { gap:8px; min-height:32px; }
-.hc-header { position:relative; z-index:5; background:white; border-bottom:1px solid var(--line); }
+.hc-header { position:relative; z-index:5; background:white; border-bottom:1px solid hsl(var(--gold) / 65%); }
 .hc-headrow { min-height:79px; }
 .hc-logo { width:106px; height:auto; object-fit:contain; }
 .hc-nav { display:flex; align-items:center; gap:clamp(.85rem,1.4vw,1.6rem); }
@@ -24,12 +24,12 @@
 .hc-hero { display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); align-items:stretch; gap:clamp(2rem,4vw,5rem); padding-block:clamp(2.5rem,4vw,4rem); }
 .hc-lead { align-self:center; }
 .hc-sign,.hc-label { font-size:.88rem; font-weight:600; color:var(--blue); }
-.hc-sign { display:flex; align-items:center; gap:12px; margin-bottom:1.4rem; }
-.hc-sign::before { content:''; width:32px; height:2px; background:var(--metal); }
+.hc-sign { display:flex; align-items:center; gap:12px; margin-bottom:1.4rem; color:hsl(var(--gold-deep)); }
+.hc-sign::before { content:''; width:32px; height:2px; background:hsl(var(--gold)); }
 .hc-deck { color:#405267; max-width:52ch; font-size:clamp(1rem,1.3vw,1.18rem); }
 .hc-heroactions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1.15rem; margin-top:1.6rem; }
 .hc-secondary { display:inline-flex; width:fit-content; gap:.5rem; align-items:center; color:var(--blue); min-height:44px; font-size:.92rem; font-weight:600; }
-.hc-pillars { align-self:center; background:var(--pale); border-top:3px solid var(--blue); padding:clamp(1rem,2.2vw,2rem); }
+.hc-pillars { align-self:center; background:var(--pale); border-top:3px solid hsl(var(--gold)); padding:clamp(1rem,2.2vw,2rem); }
 .hc-pillars h2 { font-size:1rem; letter-spacing:0; margin-bottom:1rem; }
 .hc-pillar { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.85rem; border-top:1px solid var(--line); padding-top:1rem; }
 .hc-pillar + .hc-pillar { margin-top:.6rem; }
