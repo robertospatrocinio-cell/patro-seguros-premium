@@ -47,6 +47,10 @@
 .hc-solutions,.hc-articles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 clamp(1.8rem,4vw,4.5rem); }
 .hc-solutions a { display:block; position:relative; border-top:1px solid var(--line); padding:1.5rem 0; }
 .hc-solutions a:hover { text-decoration:none; }.hc-solutions a:hover h3 { text-decoration:underline; }
+.hc-pillar:focus-within, .hc-solutions > a:focus-visible { background-color:var(--sky); border-top-color:var(--blue); }
+@media (hover:hover) {
+ .hc-pillar:hover, .hc-solutions > a:hover { background-color:var(--sky); border-top-color:var(--blue); }
+}
 .hc-solicon { color:var(--blue); margin-bottom:1rem; stroke-width:1.5; width:29px; height:29px; }.hc-arr { position:absolute; top:1.6rem; right:0; color:var(--blue); }
 .hc-solutions p,.hc-method li p { margin-top:.55rem; color:#43556a; }.hc-rural,.hc-reading { background:var(--pale); }
 .hc-split,.hc-family { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(2rem,6vw,7rem); }

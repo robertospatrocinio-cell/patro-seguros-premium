@@ -351,7 +351,12 @@
   gap: 0.625rem 0.75rem;
   padding: clamp(1.125rem, 2.3vw, 1.75rem);
   min-width: 0;
+  --solution-highlight: #d5e8f8;
   background: var(--home-paper);
+}
+.patro-home .home-solution:focus-within { background-color: var(--solution-highlight); }
+@media (hover: hover) {
+  .patro-home .home-solution:hover { background-color: var(--solution-highlight); }
 }
 .patro-home .home-solution-icon { width: 1.5rem; height: 1.5rem; align-self: center; stroke-width: 1.65; color: var(--home-navy); }
 .patro-home .home-solution h3 { font-size: clamp(1.125rem, 1rem + 0.35vw, 1.3125rem); font-weight: 650; }
