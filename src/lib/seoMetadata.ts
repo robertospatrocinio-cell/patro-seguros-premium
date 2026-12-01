@@ -1,4 +1,5 @@
 import { hubMeta, hubPath, hubSchema } from "../data/aeroportosHub";
+import { institutionalSeo } from "../data/institutionalSeo";
 import { apMeta, apPath, apSchema } from "../data/airportPersonalAccidents";
 import { eoMeta, eoPath, eoSchema, eoArticlePath } from "../data/eoDiscovery";
 import { ORGANIZATION_SCHEMA } from "../config/company";
@@ -915,16 +916,7 @@ function getMetadataForRouteInternal(pathname: string): Metadata | null {
         description: "Veja como a Patro Seguros atende famílias e empresas em Guarulhos, da comparação de coberturas entre seguradoras ao apoio em caso de sinistro.",
         h1: "Corretora de Seguros em Guarulhos",
       },
-      "/sobre": {
-        title: "Sobre a Patro Seguros | Sua Corretora em Guarulhos",
-        description: "Conheça a história da Patro Seguros, uma corretora especializada em oferecer as melhores soluções em seguros.",
-        h1: "Sobre a Patro Seguros",
-      },
-      "/contato": {
-        title: "Contato Patro Seguros | Atendimento em Guarulhos",
-        description: "Fale com nossos especialistas em seguros via WhatsApp, telefone ou presencial no Cidade Maia.",
-        h1: "Fale Conosco",
-      },
+      ...institutionalSeo,
       "/politica-privacidade": {
         title: "Política de Privacidade | Patro Seguros",
         description: "Saiba como a Patro Seguros trata e protege seus dados pessoais conforme a LGPD.",

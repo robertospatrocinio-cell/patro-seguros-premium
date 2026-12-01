@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import LazyMapEmbed from "@/components/LazyMapEmbed";
 import ContactMapSection from "@/components/ContactMapSection";
 import PageMeta from "@/components/PageMeta";
+import { institutionalSeo } from "@/data/institutionalSeo";
 import FAQSchema from "@/components/FAQSchema";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import HowToSchema from "@/components/HowToSchema";
@@ -152,8 +153,8 @@ const Contato = () => {
   return (
     <Fragment>
       <PageMeta
-        title="Fale Conosco — Patro Seguros Guarulhos Cidade Maia"
-        description="Corretora de seguros em Guarulhos na Av. Salgado Filho (Cidade Maia), perto do Shopping Maia. Atendimento presencial e WhatsApp (11) 5199-7500."
+        title={institutionalSeo["/contato"].title}
+        description={institutionalSeo["/contato"].description}
         noindex
         skipBreadcrumb
       />
@@ -175,7 +176,7 @@ const Contato = () => {
         <section className="gradient-hero py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <h1 className="text-white mb-6">Corretora de Seguros em Guarulhos — Cidade Maia</h1>
+              <h1 className="text-white mb-6">{institutionalSeo["/contato"].h1}</h1>
               <p className="text-xl text-white/70">
                 Escolha o canal que preferir para falar com a equipe. O atendimento ocorre em horário comercial; confirme a previsão de retorno e, para visitas, a disponibilidade do escritório.
               </p>

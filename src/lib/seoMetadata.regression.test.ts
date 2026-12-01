@@ -20,6 +20,22 @@ vi.mock("@/lib/blogImages", () => ({
   getArticleImage: () => "https://cdn.example.com/seguro-empresarial.webp",
 }));
 
+describe("Páginas institucionais", () => {
+  it("mantém títulos, descrições e H1 distintos da home e URLs próprias para compartilhamento", () => {
+    const pages = ["/", "/sobre", "/contato"].map(path => getMetadataForRoute(path)!);
+    for (const key of ["title", "description", "h1"] as const) {
+      expect(new Set(pages.map(page => page[key])).size).toBe(pages.length);
+    }
+    for (const path of ["/sobre", "/contato"]) {
+      const page = getMetadataForRoute(path)!;
+      expect(page.canonical).toBe(`https://www.patroseguros.com.br${path}`);
+      expect(page.ogUrl).toBe(page.canonical);
+      expect(page.title.length).toBeLessThanOrEqual(60);
+      expect(page.description.length).toBeLessThanOrEqual(155);
+    }
+  });
+});
+
 describe("Metadados estáticos dos artigos", () => {
   const path = "/blog/guia-de-coberturas-para-empresas";
 

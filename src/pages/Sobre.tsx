@@ -5,6 +5,8 @@ import Header from "@/components/Header";
 import ExternalLink from "@/components/ExternalLink";
 import Footer from "@/components/Footer";
 import PageMeta from "@/components/PageMeta";
+import { institutionalSeo } from "@/data/institutionalSeo";
+import imagemMaia from "@/assets/bairros/jardim-maia.webp";
 import Breadcrumb from "@/components/Breadcrumb";
 import PersonAuthorsSchema from "@/components/PersonAuthorsSchema";
 import SpeakableSchema from "@/components/SpeakableSchema";
@@ -29,7 +31,7 @@ const SOBRE_FAQS = [
   },
   {
     question: "Onde fica a sede da Patro Seguros?",
-    answer: `Av. Salgado Filho, 2120 — Sala 219, Edifício Via Alameda, bairro Cidade Maia, Guarulhos/SP. Atendimento presencial de segunda a sexta, ${EMPRESA.horario}; WhatsApp 24h em ${EMPRESA.telefone}.`,
+    answer: `${NAP_LINHA_1}, Edifício Via Alameda, bairro Cidade Maia, Guarulhos/SP. Atendimento presencial: ${EMPRESA.horario}. WhatsApp: ${EMPRESA.telefone}.`,
   },
   {
     question: "A Patro Seguros é regulamentada pela SUSEP?",
@@ -64,11 +66,10 @@ const Sobre = () => {
   return (
     <Fragment>
       <PageMeta
-        title="Sobre a Patro Seguros — Corretora SUSEP em Guarulhos"
-        description={`Corretora registrada na SUSEP nº ${EMPRESA.susep}, em Guarulhos/SP, fundada em 2021 por sócios com ${EMPRESA.metricas.experienciaAnos} de experiência. ${EMPRESA.metricas.clientesAtendidos} clientes e ${EMPRESA.metricas.seguradorasParceiras} seguradoras parceiras. Conheça Roberto e Sandra Patrocínio.`}
-      
-      skipBreadcrumb
-    />
+        title={institutionalSeo["/sobre"].title}
+        description={institutionalSeo["/sobre"].description}
+        skipBreadcrumb
+      />
       <PersonAuthorsSchema />
       <SpeakableSchema url="https://www.patroseguros.com.br/sobre" />
       <BreadcrumbSchema items={[{ name: "Início", url: "/" }, { name: "Sobre Nós", url: "/sobre" }]} />
@@ -83,7 +84,7 @@ const Sobre = () => {
             <div className="flex justify-center mb-6">
               <SeloMelhorCorretora size="lg" priority />
             </div>
-            <h1 className="text-white mb-4">Corretora de Seguros em Guarulhos e Grande São Paulo</h1>
+            <h1 className="text-white mb-4">{institutionalSeo["/sobre"].h1}</h1>
             <p className="text-lg text-white/70 max-w-2xl mx-auto">
               A Patro Seguros é uma corretora sediada em Guarulhos, com atendimento a pessoas e empresas em Guarulhos, na Grande São Paulo e em outras regiões do Brasil — sempre com método, proximidade e gente de verdade do outro lado.
             </p>
@@ -310,8 +311,8 @@ const Sobre = () => {
 
               <div className="rounded-2xl overflow-hidden border shadow-xl h-[360px]">
                 <img 
-                  src="/images/blog/cobertura-seguro-sala-comercial.webp" 
-                  alt="Escritório Patro Seguros no Edifício Via Alameda Guarulhos" 
+                  src={imagemMaia}
+                  alt="Região do Jardim Maia, em Guarulhos"
                   className="w-full h-full object-cover"
                   width={1200}
                   height={720}
