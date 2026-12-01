@@ -52,7 +52,7 @@ import blogSeguroImobiliario from "@/assets/blog/blog-seguro-imobiliario.webp";
 import blogConsorcio from "@/assets/blog/blog-consorcio.webp";
 import blogConsorcioImoveisGuarulhos from "@/assets/blog/blog-consorcio-imoveis-guarulhos.webp";
 import blogVantagensConsorcio from "@/assets/blog/blog-vantagens-consorcio.webp";
-import blogDicas from "@/assets/blog/blog-dicas.webp";
+import blogEscolhaCorretora from "../assets/blog-generated/como-escolher-corretora-seguros-guarulhos.webp";
 import blogCotacaoSeguros from "@/assets/blog/blog-cotacao-seguros.webp";
 import blogEvitarSinistros from "@/assets/blog/blog-evitar-sinistros.webp";
 import blogAlagamentos from "@/assets/blog/blog-alagamentos.webp";
@@ -99,22 +99,20 @@ import blogConsultorio from "@/assets/blog/blog-consultorio.webp";
  * são baixadas pelo cliente. A ordem de precedência abaixo é:
  *   1. Capa exclusiva por slug (`blog-generated/{slug}.webp`)
  *   2. Capa curada legada em `blogImageMap`
- *   3. Fallback genérico `blogDicas`
+ *   3. Imagem editorial do tema, quando não houver capa por artigo
  */
-// `import.meta.glob` só existe no bundler do Vite. Scripts Node (prerender,
-// generate-sitemap, etc.) importam este módulo compilado via esbuild → CJS,
-// onde `import.meta.glob` é undefined e quebra o build inteiro. Guardamos
-// com typeof e devolvemos {} nesses contextos — as capas geradas só são
-// necessárias no runtime do cliente.
-const generatedCovers = (typeof (import.meta as unknown as { glob?: unknown }).glob === "function"
-  ? (import.meta as unknown as {
-      glob: (pattern: string, opts: unknown) => Record<string, string>;
-    }).glob("@/assets/blog-generated/*.webp", {
-      eager: true,
-      import: "default",
-      query: "?url",
-    })
-  : {}) as Record<string, string>;
+function loadGeneratedCovers(): Record<string, string> {
+  // O Vite transforma a chamada literal antes de servir a página. Nos
+  // scripts Node sem Vite, o mapa curado continua disponível.
+  try {
+    return import.meta.glob<string>("../assets/blog-generated/*", {
+      eager: true, import: "default", query: "?url",
+    });
+  } catch {
+    return {};
+  }
+}
+const generatedCovers = loadGeneratedCovers();
 
 const generatedCoverBySlug: Record<string, string> = Object.fromEntries(
   Object.entries(generatedCovers).map(([path, url]) => {
@@ -205,7 +203,13 @@ export const blogImageMap: Record<string, string> = {
   "sinistro-auto-passo-a-passo-12-horas-criticas": blogAcoesAcidente,
 
   // Dicas
-  "7-seguros-proteger-familia": blogDicas,
+  "7-seguros-proteger-familia": "/images/hero-familia.webp",
+  "como-escolher-corretora-de-seguros": blogEscolhaCorretora,
+  "servicos-corretora-de-seguros": blogCotacaoSeguros,
+  "corretora-de-seguros-x-seguradora": blogEscolherSeguroEmpresa,
+  "o-que-faz-corretora-de-seguros": blogCorretoraGuarulhos,
+  "como-funciona-corretora-de-seguros": blogSeguradorasSinistro,
+  "vale-a-pena-seguro-corretora-ou-banco": blogEscolhaCorretora,
   "como-funciona-cotacao-seguros": blogCotacaoSeguros,
   "dicas-evitar-sinistros": blogEvitarSinistros,
   "seguros-contra-alagamentos": blogAlagamentos,
@@ -272,6 +276,18 @@ export const blogImageMap: Record<string, string> = {
 
   // Seguro Imobiliário
   "beneficios-seguro-imobiliario": blogSeguroImobiliario,
+
+  // Capas editoriais por pauta
+  "seguro-eo-engenharia-prestadores-servicos-aeroportos": "/images/engenharia-aeroportuaria-projetos.jpg",
+  "taxa-de-administracao-no-consorcio-como-calcular-custo-real": "/images/blog/consorcio-taxa-administracao.jpg",
+  "usar-consorcio-para-quitar-financiamento-imobiliario-interveniencia-quitante": "/images/blog/consorcio-quitacao-imobiliaria.jpg",
+  "consorcio-linha-amarela-escavadeiras-retroescavadeiras": "/images/blog/consorcio-linha-amarela.jpg",
+  "consorcio-de-energia-solar-instalar-placas-sem-juros": "/images/blog/consorcio-energia-solar.jpg",
+  "consorcio-carro-eletrico-ou-hibrido-vale-a-pena-financiamento": blogConsorcioEletricos,
+  "carta-de-credito-contemplada-riscos-como-fugir-de-golpes": blogCotacaoSeguros,
+  "investir-em-imoveis-com-consorcio-aluguel-paga-parcela": "/images/consorcio-imoveis-planejamento.jpg",
+  "consorcio-de-caminhoes-como-renovar-frota-sem-juros": blogSeguroFrotaLogisticaGuarulhos,
+  "consorcio-maquinas-agricolas-vale-a-pena-finame-credito-rural": "/images/consorcio-pesados-agricola.jpg",
 
   // Consórcio
   "consorcio-imoveis-casa-propria": blogConsorcio,
@@ -384,8 +400,43 @@ export const blogImageMap: Record<string, string> = {
 // de URLs, o que quebra o JSON-LD com "[object Object]".
 const FALLBACK_COVER_URL = "/images/logo-full.webp";
 
+// Para pautas sem arte exclusiva, o assunto mais específico vem primeiro.
+const topicCovers: [RegExp, string][] = [
+  [/drone-agricola/, blogDroneAgricolaRcf],
+  [/trator|colheitadeira|maquinas-agricolas/, "/images/consorcio-pesados-agricola.jpg"],
+  [/penhor-rural/, blogPenhorRural],
+  [/granizo/, blogGranizo],
+  [/agronegocio|agricola|rural|safra/, blogAgronegocio],
+  [/eletrico-ou-hibrido|veiculos-eletricos/, blogVeiculosEletricos],
+  [/uber|motorista-app|motorista-aplicativo/, blogMotoristaApp],
+  [/vistoria|laudo-cautelar|ecv/, blogVistoriadora],
+  [/caminh|transporte|carga|logistica/, blogSeguroTransporte],
+  [/frota/, blogSeguroFrota],
+  [/(?:^|-)moto(?:s?-|$)/, blogSeguroMoto],
+  [/seguro-auto|carro|veicular|veiculos|franquia-auto/, blogSeguroAuto],
+  [/cyber|lgpd|proteger-dados/, blogSeguroCyber],
+  [/odont|dentista/, blogSeguroOdonto],
+  [/veterinari|petshop/, "/images/plano-pet-tutor-gato.jpg"],
+  [/consultorio|clinica/, blogConsultorio],
+  [/saude|hospital/, blogPlanoSaude],
+  [/vida|sucessao|familia/, blogSeguroVida],
+  [/previdencia/, blogPrevidencia],
+  [/fianca|fiador/, blogFiancaLocaticia],
+  [/condominio|sindico/, blogSeguroCondominio],
+  [/flat|airbnb/, blogSeguroFlat],
+  [/residencial|moradia/, blogSeguroResidencial],
+  [/imovel|imoveis|imobiliari/, blogSeguroImobiliario],
+  [/consorcio|carta-de-credito/, blogConsorcio],
+  [/galpao|galpoes/, blogSeguroGalpoes],
+  [/lojista|shopping|loja|estoque|empresa/, blogSeguroEmpresarial],
+  [/responsabilidade-civil|rc-profissional/, blogRCGeralProfissional],
+  [/sinistro/, blogSeguradorasSinistro],
+  [/corretora|seguradora/, blogCorretoraGuarulhos],
+];
+
 export const getArticleImage = (slug: string): string => {
-  const raw = generatedCoverBySlug[slug] ?? blogImageMap[slug] ?? blogDicas;
+  const raw = generatedCoverBySlug[slug] ?? blogImageMap[slug]
+    ?? topicCovers.find(([matches]) => matches.test(slug))?.[1] ?? blogCotacaoSeguros;
   return typeof raw === "string" && raw.length > 0 ? raw : FALLBACK_COVER_URL;
 };
 
@@ -396,6 +447,14 @@ export const getArticleImage = (slug: string): string => {
  * `getArticleImageAlt()` falls back to the article title when missing.
  */
 export const blogImageAltMap: Record<string, string> = {
+  "taxa-de-administracao-no-consorcio-como-calcular-custo-real":
+    "Mão usando uma calculadora ao lado de duas tabelas de parcelas",
+  "usar-consorcio-para-quitar-financiamento-imobiliario-interveniencia-quitante":
+    "Chaves de um apartamento sobre uma pasta de documentos do imóvel",
+  "consorcio-linha-amarela-escavadeiras-retroescavadeiras":
+    "Escavadeira amarela de esteiras em um terreno em obras",
+  "consorcio-de-energia-solar-instalar-placas-sem-juros":
+    "Painéis fotovoltaicos instalados no telhado de uma casa",
   // Cluster Agro — capas únicas
   "psr-passo-a-passo-produtor-rural-subvencao":
     "Produtor rural assinando documentos de subvenção do PSR em escritório com lavoura de soja ao fundo",
