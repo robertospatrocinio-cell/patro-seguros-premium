@@ -25,7 +25,7 @@ export const COMPANY = {
     pais: "Brasil",
   },
   enderecoCompleto: "Av. Salgado Filho, 2120 - Sala 219C - Cidade Maia, Guarulhos - SP, 07115-000",
-  horario: "Segunda a Sexta, das 08h30 às 18h00 (Sábado e Domingo: Fechado)",
+  horario: "Segunda a sexta: das 8h30 às 18h. Sábado e domingo: atendimento online",
   horarioSchema: {
     dias: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
     abre: "08:30",

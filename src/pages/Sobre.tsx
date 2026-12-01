@@ -31,7 +31,7 @@ const SOBRE_FAQS = [
   },
   {
     question: "Onde fica a sede da Patro Seguros?",
-    answer: `${NAP_LINHA_1}, Edifício Via Alameda, bairro Cidade Maia, Guarulhos/SP. Atendimento presencial: ${EMPRESA.horario}. WhatsApp: ${EMPRESA.telefone}.`,
+    answer: `${NAP_LINHA_1}, Edifício Via Alameda, bairro Cidade Maia, Guarulhos/SP. ${EMPRESA.horario}. WhatsApp: ${EMPRESA.telefone}.`,
   },
   {
     question: "A Patro Seguros é regulamentada pela SUSEP?",
