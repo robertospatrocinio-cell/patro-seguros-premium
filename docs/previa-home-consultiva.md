@@ -13,7 +13,7 @@
 
 | Item | Tratamento na prévia | Confirmação necessária |
 |---|---|---|
-| Endereço | Rua, número, bairro e município da configuração institucional. Sem complemento na prévia; cadastro público intocado. | Confirmar por escrito se é Sala 219 ou Sala 219C antes de atualizar endereço, mapas ou marcações. |
+| Endereço | Rua, número, bairro e município da configuração institucional. Sem complemento na prévia; o cadastro institucional usa Sala 219. | Sala 219 confirmada pela Patro; manter essa grafia no endereço, mapas e marcações. |
 | Identidade visual | Arquivo integral já usado no site, em fundo claro. Sem simular versão horizontal ou aplicar a metálica. | Disponibilizar ou identificar o JPG padrão do kit; para outra aplicação, fornecer o mestre correspondente. Confirmar arquivo de fonte de títulos se Montserrat/Poppins não estiver instalada. |
 | Fotografias | Cena logística ilustrativa gerada para a prévia; imagem rural do acervo do projeto. A seção Sobre remete à apresentação existente. | Selecionar e autorizar imagens reais das operações e uma fotografia da equipe para este uso. |
 | Confiança | Razão social e CNPJ da fonte institucional `src/config/company.ts`, com link para a página de verificação SUSEP. | Revalidar registro, abrangência, parceiros, experiência e perfis sociais; nenhuma consulta externa foi realizada. |

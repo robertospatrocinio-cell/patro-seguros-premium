@@ -16,7 +16,7 @@ export const COMPANY = {
   endereco: {
     logradouro: "Av. Salgado Filho",
     numero: "2120",
-    complemento: "Sala 219C",
+    complemento: "Sala 219",
     bairro: "Cidade Maia",
     cidade: "Guarulhos",
     estado: "São Paulo",
@@ -24,7 +24,7 @@ export const COMPANY = {
     cep: "07115-000",
     pais: "Brasil",
   },
-  enderecoCompleto: "Av. Salgado Filho, 2120 - Sala 219C - Cidade Maia, Guarulhos - SP, 07115-000",
+  enderecoCompleto: "Av. Salgado Filho, 2120 - Sala 219 - Cidade Maia, Guarulhos - SP, 07115-000",
   horario: "Segunda a sexta: das 8h30 às 18h. Sábado e domingo: atendimento online",
   horarioSchema: {
     dias: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
