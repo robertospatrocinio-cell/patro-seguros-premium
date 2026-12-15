@@ -100,6 +100,13 @@
     <script>
       (function () {
         if (location.pathname !== '/' || document.getElementById('home-hero-preload')) return;
+        // A home do editor (editorHome em App.tsx) abre com texto, sem esta foto.
+        var host = location.hostname || '';
+        var platform = String.fromCharCode(108,111,118,97,98,108,101);
+        var editorZones = ['.' + platform + 'project.com', '.' + platform + 'project-dev.com',
+          '.' + platform + '.dev', '.gpt-eng.com', '.gptengineer.run'];
+        if (editorZones.some(function (suffix) { return host.endsWith(suffix); }) ||
+            (/^(?:id-preview(?:-[a-z0-9]+)?|preview)--/.test(host) && host.endsWith('.' + platform + '.app'))) return;
         var hero = document.createElement('link');
         hero.id = 'home-hero-preload';
         hero.rel = 'preload';

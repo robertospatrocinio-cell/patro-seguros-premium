@@ -8,9 +8,9 @@ const preloadScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
   .map((match) => match[1])
   .find((script) => script.includes("home-hero-preload"));
 
-function loadPreload(pathname: string, doc: Document) {
+function loadPreload(pathname: string, doc: Document, hostname = "www.patroseguros.com.br") {
   if (!preloadScript) throw new Error("Script de preload do hero ausente");
-  new Function("location", "document", preloadScript)({ pathname }, doc);
+  new Function("location", "document", preloadScript)({ pathname, hostname }, doc);
 }
 
 describe("Recursos prioritários da página inicial", () => {
@@ -27,6 +27,24 @@ describe("Recursos prioritários da página inicial", () => {
     expect(heroSource.match(/sizes="\(min-width: 1024px\) 43vw, 100vw"/g)).toHaveLength(2);
     expect(heroSource).toContain(`srcSet="${links[0].getAttribute("imagesrcset")}"`);
   });
+
+  it.each(["preview--patro.lovable.app", "id-preview-abc--patro.lovable.app", "patro.lovableproject.com", "patro.lovable.dev"])(
+    "não antecipa a foto ausente no topo da prévia em %s",
+    (hostname) => {
+      const doc = document.implementation.createHTMLDocument();
+      loadPreload("/", doc, hostname);
+      expect(doc.getElementById("home-hero-preload")).toBeNull();
+    },
+  );
+
+  it.each(["localhost", "127.0.0.1", "patro.lovable.app"])(
+    "preserva a prioridade da imagem da home normal em %s",
+    (hostname) => {
+      const doc = document.implementation.createHTMLDocument();
+      loadPreload("/", doc, hostname);
+      expect(doc.getElementById("home-hero-preload")?.getAttribute("fetchpriority")).toBe("high");
+    },
+  );
 
   it.each(["/seguro-auto", "/blog", "/cotacao", "/admin"])(
     "não baixa antecipadamente o hero da home em %s",
@@ -92,11 +110,22 @@ describe("Recursos prioritários da página inicial", () => {
     }
   });
 
-  it("reserva espaço enquanto o bloco Como funciona a cotação carrega", () => {
+  it("inclui Como funciona a cotação desde a primeira renderização", () => {
     const homeSource = readFileSync(resolve(process.cwd(), "src/pages/Index.tsx"), "utf8");
-    const section = homeSource.match(/<section aria-label="Como funciona a cotação">([\s\S]*?)<\/section>/)?.[1];
-    expect(section).toBeDefined();
-    expect(section).not.toContain("fallback={null}");
-    expect(section).toContain('minHeight: "calc(480px - 7rem)"');
+    const section = homeSource.match(/<section\b[^>]*aria-label="Como funciona a cotação">([\s\S]*?)<\/section>/)?.[1];
+    expect(section).toContain("<ComoPatroAjuda ");
+    expect(section).not.toMatch(/<(Suspense|LazySection)\b/);
+  });
+
+  it("reserva a proporção do logo e não força a foto a bloquear o texto nas campanhas", () => {
+    const landing = readFileSync(resolve(process.cwd(), "src/components/LandingPageTemplate.tsx"), "utf8");
+    const logos = landing.match(/<img src=\{logoUrl\}[^>]*>/g) ?? [];
+    expect(logos).toHaveLength(2);
+    for (const logo of logos) {
+      expect(logo).toContain("width={251} height={140}");
+      expect(logo).not.toContain('fetchPriority="high"');
+    }
+    expect(landing).not.toContain('decoding="sync"');
+    expect(landing).toMatch(/<OptimizedImage\s+src=\{heroImage\}[^>]*fetchPriority="high"/);
   });
 });

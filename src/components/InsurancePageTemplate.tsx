@@ -544,8 +544,7 @@ const InsurancePageTemplate = ({
                 className="w-full h-full" 
                 eager
                 placeholderClass="bg-transparent" 
-                decoding="sync"
-
+                decoding="async"
                 style={{ opacity: 0.45, objectPosition: 'center center' }} 
               />
               {/* Overlay suave: escurece para legibilidade do texto sem apagar a foto temática */}

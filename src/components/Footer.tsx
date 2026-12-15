@@ -23,8 +23,8 @@ const Footer = memo(() => {
               <img
                 src={logoFull}
                 alt="Patro Seguros Guarulhos - Corretora de Seguros"
-                width={140}
-                height={70}
+                width={251}
+                height={140}
                 loading="lazy"
                 decoding="async"
                 className="h-16 w-auto object-contain brightness-200"

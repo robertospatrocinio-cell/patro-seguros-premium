@@ -90,7 +90,7 @@ const LandingPageTemplate = ({
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b">
         <div className="container mx-auto px-4 flex items-center justify-between h-14">
           <Link to="/">
-            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={160} height={40} className="h-10 w-auto" loading="eager" decoding="sync" fetchPriority="high" />
+            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={251} height={140} className="h-10 w-auto" loading="eager" decoding="async" />
           </Link>
           <a href={`tel:${EMPRESA.telefone.replace(/\D/g, '')}`} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             <Phone className="h-4 w-4" /> {EMPRESA.telefone}
@@ -149,7 +149,7 @@ const LandingPageTemplate = ({
                     width={448}
                     height={336}
                     fetchPriority="high"
-                    decoding="sync"
+                    decoding="async"
                   />
                 </div>
               )}
@@ -161,7 +161,7 @@ const LandingPageTemplate = ({
         <section
           className="py-16 bg-background"
           aria-labelledby="problemas"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 700px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 700px" }}
         >
           <div className="container mx-auto px-4 max-w-2xl">
             <h2 id="problemas" className="text-center mb-10">
@@ -184,7 +184,7 @@ const LandingPageTemplate = ({
         {/* SOCIAL PROOF — Stats */}
         {extraSections && <div className="extra-lp-sections">{extraSections}</div>}
 
-        <section className="border-y bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "1px 160px" } as any}>
+        <section className="border-y bg-muted/30" style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 160px" }}>
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-border">
               {stats.map((s) => (
@@ -201,7 +201,7 @@ const LandingPageTemplate = ({
         <section
           className="py-20 bg-background"
           aria-labelledby="beneficios"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 900px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 900px" }}
         >
           <div className="container mx-auto px-4">
             <div className="text-center mb-14">
@@ -223,7 +223,7 @@ const LandingPageTemplate = ({
         {/* MID CTA */}
         <section
           className="py-14 gradient-hero relative overflow-hidden"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 320px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 320px" }}
         >
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,hsla(215,100%,60%,0.12),transparent)]" />
           <div className="container mx-auto px-4 text-center relative">
@@ -240,7 +240,7 @@ const LandingPageTemplate = ({
         <section
           className="py-20 bg-background"
           aria-labelledby="depoimentos"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 700px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 700px" }}
         >
           <div className="container mx-auto px-4">
             <div className="text-center mb-14">
@@ -309,7 +309,7 @@ const LandingPageTemplate = ({
         <section
           className="py-20 gradient-surface"
           aria-labelledby="duvidas"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 800px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 800px" }}
         >
           <div className="container mx-auto px-4 max-w-2xl">
             <div className="text-center mb-14">
@@ -361,7 +361,7 @@ const LandingPageTemplate = ({
         {/* FINAL CTA — Urgency */}
         <section
           className="py-20 gradient-hero relative overflow-hidden"
-          style={{ contentVisibility: "auto", containIntrinsicSize: "1px 500px" } as any}
+          style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1px auto 500px" }}
         >
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,hsla(215,100%,60%,0.15),transparent)]" />
           <div className="container mx-auto px-4 text-center relative">
@@ -389,7 +389,7 @@ const LandingPageTemplate = ({
         {/* Mini footer */}
         <footer className="py-8 bg-background border-t">
           <div className="container mx-auto px-4 text-center">
-            <img src={logoUrl} alt="Patro Seguros" width={144} height={32} loading="lazy" decoding="async" className="h-8 w-auto mx-auto mb-3" />
+            <img src={logoUrl} alt="Patro Seguros" width={251} height={140} loading="lazy" decoding="async" className="h-8 w-auto mx-auto mb-3" />
             <p className="text-[11px] text-muted-foreground">
               Patro Corretora de Seguros — SUSEP nº 212113511 — Guarulhos/SP
             </p>
