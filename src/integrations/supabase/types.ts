@@ -2173,6 +2173,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_breadcrumb_rows: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Tables"]["breadcrumb_overrides"]["Row"][]
+      }
+      admin_save_breadcrumb: {
+        Args: {
+          p_slug: string
+          p_category_label: string | null
+          p_category_href: string | null
+          p_pillar_label: string | null
+          p_pillar_href: string | null
+          p_notes: string | null
+        }
+        Returns: undefined
+      }
       bytea_to_text: { Args: { data: string }; Returns: string }
       check_rate_limit: {
         Args: {

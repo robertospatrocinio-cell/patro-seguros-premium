@@ -57,8 +57,9 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
         return;
       }
       const sameUser = verifiedUserId !== null && session.user.id === verifiedUserId;
-      // Routine refreshes for the already-verified admin keep the page mounted.
-      if (sameUser && event !== "USER_UPDATED") return;
+      // Revalidate permissions on token renewal without unmounting active forms.
+      // getUser() may emit SIGNED_IN again; don't start another check for it.
+      if (sameUser && event !== "USER_UPDATED" && event !== "TOKEN_REFRESHED") return;
       ++revision;
       clearTimeout(scheduled);
       if (!sameUser) {

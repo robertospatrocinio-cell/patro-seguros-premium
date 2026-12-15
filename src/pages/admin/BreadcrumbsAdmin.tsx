@@ -90,10 +90,7 @@ export default function BreadcrumbsAdmin() {
   const [dbRows, setDbRows] = useState<BreadcrumbOverrideRow[]>([]);
 
   const loadDbRows = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("breadcrumb_overrides")
-      .select("*")
-      .order("slug", { ascending: true });
+    const { data, error } = await supabase.rpc("admin_breadcrumb_rows");
     if (error) {
       toast.error(`Erro ao carregar overrides: ${error.message}`);
       return;
@@ -126,17 +123,14 @@ export default function BreadcrumbsAdmin() {
   const save = async (slug: string) => {
     const row = getRow(slug);
     setRowsById((p) => ({ ...p, [slug]: { ...row, saving: true } }));
-    const payload = {
-      slug,
-      category_label: fieldToDb(row.category_label),
-      category_href: fieldToDb(row.category_href),
-      pillar_label: fieldToDb(row.pillar_label),
-      pillar_href: fieldToDb(row.pillar_href),
-      notes: row.notes.trim() || null,
-    };
-    const { error } = await supabase
-      .from("breadcrumb_overrides")
-      .upsert(payload, { onConflict: "slug" });
+    const { error } = await supabase.rpc("admin_save_breadcrumb", {
+      p_slug: slug,
+      p_category_label: fieldToDb(row.category_label),
+      p_category_href: fieldToDb(row.category_href),
+      p_pillar_label: fieldToDb(row.pillar_label),
+      p_pillar_href: fieldToDb(row.pillar_href),
+      p_notes: row.notes.trim() || null,
+    });
     if (error) {
       toast.error(`Erro ao salvar ${slug}: ${error.message}`);
       setRowsById((p) => ({ ...p, [slug]: { ...row, saving: false } }));

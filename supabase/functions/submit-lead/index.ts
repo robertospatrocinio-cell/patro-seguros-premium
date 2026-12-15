@@ -62,8 +62,9 @@ serve(async (req) => {
     // The form is public. Admit the configured public gateway credential or an authenticated user;
     // neither is administrative authorization. This path only creates an intake.
     const publicKeys = [Deno.env.get("SUPABASE_ANON_KEY"), Deno.env.get("SUPABASE_PUBLISHABLE_KEY"), ...(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "").split(",")].filter(Boolean);
-    const authorized = eoForm ? publicKeys.includes(jwt) || !!(await supabaseAuthClient.auth.getUser(jwt)).data.user
-      : !!(await supabaseAuthClient.auth.getClaims(jwt)).data?.claims;
+    const authorized = req.method === "POST" && (
+      publicKeys.includes(jwt) || !!(await supabaseAuthClient.auth.getUser(jwt)).data.user
+    );
     if (!authorized) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
@@ -96,6 +97,31 @@ serve(async (req) => {
 
     if (eoForm) return await receiveEo(req, supabaseAdmin, ip, corsHeaders);
     const body = await req.json();
+    if (body?.intake === "referral-v1") {
+      const reply = (status: number) => new Response(JSON.stringify(
+        status === 200 ? { success: true } : { error: status === 429 ? "rate" : "referral" }
+      ), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      const field = (key: string) => typeof body[key] === "string" ? body[key].trim() : "";
+      const phoneOk = (value: string) => value.length <= 30 && /^\d{10,15}$/.test(digits(value));
+      if (body.consent !== true || !isEmail(field("referrerEmail")) ||
+          (field("referredEmail") && !isEmail(field("referredEmail"))) ||
+          !phoneOk(field("referrerPhone")) || !phoneOk(field("referredPhone")) ||
+          !field("relationship") || !field("insuranceType") || field("notes").length > 500 ||
+          [field("referrerName"), field("referredName")].some(name => name.length < 3 || name.length > 120)) {
+        return reply(400);
+      }
+      // Never forward client-supplied CRM IDs, reward flags, dates or status.
+      const { error } = await supabaseAdmin.from("referrals").insert({
+        referrer_name: field("referrerName"), referrer_email: field("referrerEmail"),
+        referrer_phone: field("referrerPhone"), referrer_relationship: field("relationship"),
+        referred_name: field("referredName"), referred_phone: field("referredPhone"),
+        referred_email: field("referredEmail") || null, insurance_type_interest: field("insuranceType"),
+        notes: field("notes") || null, source_page: "/indique-e-ganhe", ip_address: ip,
+        user_agent: req.headers.get("user-agent")?.slice(0, 500) ?? null, status: "pending",
+      });
+      if (error) return reply(error.message.includes("Muitas indicações") ? 429 : 400);
+      return reply(200);
+    }
     const full_name = typeof body.full_name === "string" ? body.full_name.trim().slice(0, 200) : "";
     const email = typeof body.email === "string" ? body.email.trim().slice(0, 200) : "";
     const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : "";

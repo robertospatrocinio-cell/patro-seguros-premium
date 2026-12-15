@@ -79,24 +79,14 @@ const IndiqueEGanhe = () => {
   const onSubmit = async (values: FormValues) => {
     setSubmitting(true);
     try {
-      const { error: insertError } = await supabase.from("referrals").insert({
-        referrer_name: values.referrerName,
-        referrer_email: values.referrerEmail,
-        referrer_phone: values.referrerPhone,
-        referrer_relationship: values.relationship,
-        referred_name: values.referredName,
-        referred_phone: values.referredPhone,
-        referred_email: values.referredEmail || null,
-        insurance_type_interest: values.insuranceType,
-        notes: values.notes || null,
-        source_page: "/indique-e-ganhe",
-        user_agent: navigator.userAgent.slice(0, 500),
-        status: "pending",
+      const { data, error: insertError } = await supabase.functions.invoke("submit-lead", {
+        body: { ...values, intake: "referral-v1" },
       });
 
-      if (insertError) {
-        console.error("Referral insert error", insertError);
-        toast.error(insertError.message || "Não foi possível registrar sua indicação.");
+      if (insertError || data?.success !== true) {
+        toast.error(insertError?.context?.status === 429
+          ? "Muitas indicações em pouco tempo. Aguarde alguns minutos e tente novamente."
+          : "Não foi possível registrar sua indicação. Confira os dados e tente novamente.");
         setSubmitting(false);
         return;
       }
