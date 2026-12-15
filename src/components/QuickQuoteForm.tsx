@@ -38,7 +38,7 @@ const QuickQuoteForm = ({ insuranceType, extraFields = [], trackingLabel }: Quic
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [showRestoreNotice, setShowRestoreNotice] = useState(false);
-  const [partialId, setPartialId] = useState<string | null>(localStorage.getItem(`${storageKey}-partial-id`));
+  const [partialId, setPartialId] = useState<string | null>(() => localStorage.getItem(`${storageKey}-partial-id`));
 
   // Handle restoration notice
   useEffect(() => {

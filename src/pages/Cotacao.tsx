@@ -142,7 +142,7 @@ const Cotacao = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
-  const [partialId, setPartialId] = useState<string | null>(localStorage.getItem("partial_quote_id"));
+  const [partialId, setPartialId] = useState<string | null>(() => localStorage.getItem("partial_quote_id"));
   const [searchParams, setSearchParams] = useSearchParams();
   const [assetData, setAssetData] = useState<Record<string, string>>({});
   const updateAsset = (k: string, v: string) =>

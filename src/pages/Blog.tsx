@@ -37,6 +37,21 @@ import { trackWhatsAppClick, trackCotacaoClick } from "@/lib/tracking";
 
 const POSTS_PER_PAGE = 9;
 
+// O catálogo é estático. Reutilize a ordenação ao voltar de um artigo e
+// normalize cada texto só quando ele entrar em uma busca pela primeira vez.
+const sortedAll = [...articles].sort((a, b) => b.date.localeCompare(a.date));
+type BlogEntry = (typeof articles)[number];
+const searchFields = new WeakMap<BlogEntry, string[]>();
+
+function matchesQuery(article: BlogEntry, query: string) {
+  let fields = searchFields.get(article);
+  if (!fields) {
+    fields = [article.title, article.excerpt, ...article.tags].map(text => text.toLowerCase());
+    searchFields.set(article, fields);
+  }
+  return fields.some(text => text.includes(query));
+}
+
 const WHATSAPP_URL =
   "https://wa.me/551151997500?text=Ol%C3%A1%2C%20cheguei%20pelo%20blog%20da%20Patro%20Seguros%20e%20gostaria%20de%20uma%20cota%C3%A7%C3%A3o.";
 
@@ -142,6 +157,49 @@ const BlogTags = memo(function BlogTags({ selectedTag, setSelectedTag, setSelect
   </div>;
 });
 
+const ArticleCard = memo(function ArticleCard({ article, eager }: { article: BlogEntry; eager: boolean }) {
+  return (
+    <Link
+      to={`/blog/${article.slug}`}
+      className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+    >
+      <Card className="hover:shadow-lg transition-base h-full overflow-hidden group">
+        <div className="aspect-video w-full overflow-hidden">
+          <OptimizedImage
+            src={getArticleImage(article.slug)}
+            alt={getArticleImageAlt(article.slug, article.title)}
+            loading={eager ? "eager" : "lazy"}
+            className="w-full h-full transition-transform duration-300 group-hover:scale-105"
+          />
+        </div>
+        <CardContent className="pt-4">
+          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">{article.category}</span>
+          <h3 className="text-lg font-semibold mt-3 mb-2">{article.title}</h3>
+          <p className="text-sm text-muted-foreground mb-3">{article.excerpt}</p>
+          <div className="flex items-center gap-3 text-[11px] text-muted-foreground mb-3 flex-wrap">
+            <span className="flex items-center gap-1">
+              <Calendar className="h-3 w-3" aria-hidden="true" />
+              <time dateTime={article.date}>{formatDate(article.date)}</time>
+            </span>
+            {article.updatedAt && article.updatedAt !== article.date && (
+              <span className="flex items-center gap-1 text-primary/80">
+                Atualizado <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
+              </span>
+            )}
+            <span className="flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden="true" />{article.readTime} min</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><User className="h-3 w-3" aria-hidden="true" />{article.author}</span>
+            <span className="text-sm font-medium text-primary flex items-center">
+              Ler guia completo <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
+  );
+});
+
 const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryFromUrl = searchParams.get("q") ?? "";
@@ -176,12 +234,6 @@ const Blog = () => {
     }
   }, [query, selectedCategory, currentPage, searchParams, setSearchParams]);
 
-  // A ordem por data não muda com a busca: calcule uma vez por montagem.
-  const sortedAll = useMemo(
-    () => [...articles].sort((a, b) => b.date.localeCompare(a.date)),
-    [],
-  );
-
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = useMemo(() => {
     if (!selectedCategory && !selectedTag && !normalizedQuery) return sortedAll;
@@ -189,12 +241,9 @@ const Blog = () => {
     return sortedAll.filter((article) => {
       if (selectedCategory && article.category !== selectedCategory) return false;
       if (selectedTag && !article.tags.includes(selectedTag)) return false;
-      return !normalizedQuery ||
-        article.title.toLowerCase().includes(normalizedQuery) ||
-        article.excerpt.toLowerCase().includes(normalizedQuery) ||
-        article.tags.some((tag) => tag.toLowerCase().includes(normalizedQuery));
+      return !normalizedQuery || matchesQuery(article, normalizedQuery);
     });
-  }, [sortedAll, selectedCategory, selectedTag, normalizedQuery]);
+  }, [selectedCategory, selectedTag, normalizedQuery]);
 
   const totalPages = Math.ceil(filtered.length / POSTS_PER_PAGE);
   const currentArticles = useMemo(() => {
@@ -588,45 +637,7 @@ const Blog = () => {
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {currentArticles.map((article, index) => (
-                <Link
-                  key={article.slug}
-                  to={`/blog/${article.slug}`}
-                  className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
-                >
-                  <Card className="hover:shadow-lg transition-base h-full overflow-hidden group">
-                    <div className="aspect-video w-full overflow-hidden">
-                      <OptimizedImage
-                        src={getArticleImage(article.slug)}
-                        alt={getArticleImageAlt(article.slug, article.title)}
-                        loading={index < 3 ? "eager" : "lazy"}
-                        className="w-full h-full transition-transform duration-300 group-hover:scale-105"
-                      />
-                    </div>
-                    <CardContent className="pt-4">
-                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">{article.category}</span>
-                      <h3 className="text-lg font-semibold mt-3 mb-2">{article.title}</h3>
-                      <p className="text-sm text-muted-foreground mb-3">{article.excerpt}</p>
-                      <div className="flex items-center gap-3 text-[11px] text-muted-foreground mb-3 flex-wrap">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          <time dateTime={article.date}>{formatDate(article.date)}</time>
-                        </span>
-                        {article.updatedAt && article.updatedAt !== article.date && (
-                          <span className="flex items-center gap-1 text-primary/80">
-                            Atualizado <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-                          </span>
-                        )}
-                        <span className="flex items-center gap-1"><Clock className="h-3 w-3" aria-hidden="true" />{article.readTime} min</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><User className="h-3 w-3" aria-hidden="true" />{article.author}</span>
-                        <span className="text-sm font-medium text-primary flex items-center">
-                          Ler guia completo <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
+                <ArticleCard key={article.slug} article={article} eager={index < 3} />
               ))}
             </div>
 

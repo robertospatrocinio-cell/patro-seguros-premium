@@ -6,7 +6,13 @@ import quoteFormSource from "../components/InsuranceQuoteForm.tsx?raw";
 // Guardas de arquitetura: não substituem testes de navegação ou medições
 // no navegador, mas impedem a volta destes carregamentos desnecessários.
 describe("carregamento das páginas públicas", () => {
-  it.each(["Blog", "LpMaquinasEquipamentos", "LpTransportes360"])(
+  it.each([
+    "Blog", "LpMaquinasEquipamentos", "LpTransportes360",
+    "BlogVistoriaVeicular", "BlogOdontologia", "BlogClinicasVeterinarias",
+    "PatroPrivate", "SeoLocalPage", "SeoSeguroAutoPorModeloGuarulhos",
+    "GrandeSaoPaulo", "BairroHubSp", "SeguroAutoBairroSp",
+    "SeguroResidencialBairroSp", "SeguroEmpresarialBairroSp",
+  ])(
     "carrega %s pela rota, não na abertura das demais páginas",
     (page) => {
       const routeModule = JSON.stringify(`./pages/${page}`);

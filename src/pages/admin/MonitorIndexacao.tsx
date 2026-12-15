@@ -60,29 +60,30 @@ export default function MonitorIndexacao() {
 
   async function load() {
     setLoading(true);
-    // Última leitura por URL
-    const { data: status } = await supabase
-      .from("gsc_indexation_status")
-      .select("url,coverage_state,verdict,last_crawl_time,checked_at")
-      .order("checked_at", { ascending: false })
-      .limit(500);
-    const latest = new Map<string, StatusRow>();
-    (status ?? []).forEach((r) => { if (!latest.has(r.url)) latest.set(r.url, r as StatusRow); });
-    setRows(Array.from(latest.values()));
+    try {
+      const [{ data: status }, { data: al }, { data: monitored }] = await Promise.all([
+        supabase.from("gsc_indexation_status")
+          .select("url,coverage_state,verdict,last_crawl_time,checked_at")
+          .order("checked_at", { ascending: false })
+          .limit(500),
+        supabase.from("gsc_indexation_alerts")
+          .select("*")
+          .order("notified_at", { ascending: false })
+          .limit(30),
+        supabase.from("monitored_urls")
+          .select("*")
+          .order("created_at", { ascending: true }),
+      ]);
 
-    const { data: al } = await supabase
-      .from("gsc_indexation_alerts")
-      .select("*")
-      .order("notified_at", { ascending: false })
-      .limit(30);
-    setAlerts((al ?? []) as AlertRow[]);
-
-    const { data: monitored } = await supabase
-      .from("monitored_urls")
-      .select("*")
-      .order("created_at", { ascending: true });
-    setUrls((monitored ?? []) as MonitoredUrl[]);
-    setLoading(false);
+      // Última leitura por URL
+      const latest = new Map<string, StatusRow>();
+      (status ?? []).forEach((r) => { if (!latest.has(r.url)) latest.set(r.url, r as StatusRow); });
+      setRows(Array.from(latest.values()));
+      setAlerts((al ?? []) as AlertRow[]);
+      setUrls((monitored ?? []) as MonitoredUrl[]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { load(); }, []);

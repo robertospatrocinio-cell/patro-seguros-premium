@@ -95,7 +95,7 @@ const InsuranceQuoteForm = ({ config, compact = false }: Props) => {
   const [showChecklist, setShowChecklist] = useState(false);
   const [checklistItems, setChecklistItems] = useState<Record<string, boolean>>({});
   const [showRestoreNotice, setShowRestoreNotice] = useState(false);
-  const [partialId, setPartialId] = useState<string | null>(localStorage.getItem(`${storageKey}-partial-id`));
+  const [partialId, setPartialId] = useState<string | null>(() => localStorage.getItem(`${storageKey}-partial-id`));
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captchaRef = useRef<HCaptcha>(null);
 
