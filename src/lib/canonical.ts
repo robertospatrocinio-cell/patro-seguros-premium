@@ -18,5 +18,12 @@ export const getCanonicalUrl = (pathname: string): string => {
   return path ? `${CANONICAL_BASE_URL}/${path}` : CANONICAL_BASE_URL;
 };
 
-/** Compatibilidade: coleções também seguem a regra institucional sem query string. */
-export const getCanonicalPathUrl = getCanonicalUrl;
+/** Preserva apenas a consulta declarada pela página, nunca a da navegação. */
+export const getCanonicalPathUrl = (pathname: string): string => {
+  const canonical = getCanonicalUrl(pathname);
+  const path = pathname.split("#", 1)[0];
+  const queryStart = path.indexOf("?");
+  return queryStart >= 0 && queryStart < path.length - 1
+    ? canonical + path.slice(queryStart)
+    : canonical;
+};

@@ -934,7 +934,7 @@ const BlogArticle = () => {
                         <div className="aspect-video w-full overflow-hidden">
                           <OptimizedImage
                             src={getArticleImage(rel.slug)}
-                            alt={rel.title}
+                            alt={getArticleImageAlt(rel.slug, rel.title)}
                             className="w-full h-full transition-transform duration-300 group-hover:scale-105"
                           />
                         </div>

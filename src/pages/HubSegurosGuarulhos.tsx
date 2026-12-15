@@ -141,7 +141,7 @@ const HubSegurosGuarulhos = () => {
   return (
     <>
       <PageMeta
-         title="Corretora de Seguros em Guarulhos | Patro Seguros"
+         title="Seguros em Guarulhos por modalidade | Patro Seguros"
          description="Seguros auto, saúde, empresarial e agro em Guarulhos. Compare coberturas com a Patro Seguros e solicite uma proposta para você ou sua empresa."
          canonicalPath="/seguros-guarulhos"
       />
@@ -165,7 +165,7 @@ const HubSegurosGuarulhos = () => {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/10 text-white/70 text-xs mb-6">
                 <MapPin className="h-3.5 w-3.5" /> Atendimento em toda Guarulhos/SP
               </div>
-                <h1 className="text-white text-balance mb-5">Corretora de Seguros em Guarulhos</h1>
+                <h1 className="text-white text-balance mb-5">Seguros em Guarulhos por modalidade</h1>
                <p className="text-base md:text-lg text-white/60 mb-10 max-w-2xl mx-auto">
                  Encontre a modalidade de seguro e as informações para cotar em Guarulhos. Consulte orientações para sua moradia, atividade profissional ou operação empresarial e compare as condições da proposta.
                </p>

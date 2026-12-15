@@ -21,7 +21,7 @@ import { materiais } from "@/data/materiaisData";
 import { GUIAS_PILARES } from "@/data/guiasPilaresData";
 import { faqCategories } from "@/data/perguntasHubData";
 import { perguntasPrioritarias } from "@/data/perguntasPrioritarias";
-import { getArticleImage } from "@/lib/blogImages";
+import { getArticleImage, getArticleImageAlt } from "./blogImages";
 import { getBlogCluster } from "@/data/blogClusters";
 import { buildBlogClusterCollectionSchema } from "@/lib/collectionPageSchemas";
 import { landingPagesData } from "@/data/landingPages";
@@ -901,9 +901,19 @@ function getMetadataForRouteInternal(pathname: string): Metadata | null {
 
     const staticPages: Record<string, { title: string; description: string; h1: string }> = {
       ...regionalPages,
+      "/perguntas-frequentes-seguros": {
+        title: "Perguntas Frequentes sobre Seguros | Patro Seguros",
+        description: "Central de dúvidas da Patro Seguros: auto, empresarial, saúde, consórcio, vida, garantia, crédito, cyber, consultórios e mais.",
+        h1: "Perguntas frequentes sobre seguros, planos e consórcios",
+      },
+      "/materiais-gratuitos-seguros": {
+        title: "Materiais Gratuitos sobre Seguros | Patro Seguros",
+        description: "Checklists da Patro Seguros para renovar, contratar e revisar seguros, planos, consórcios e proteções empresariais.",
+        h1: "Materiais gratuitos da Patro Seguros",
+      },
       "/blog": {
-        title: "Blog Patro Seguros | Notícias e Dicas sobre Seguros",
-        description: "Acompanhe as últimas notícias, dicas e novidades sobre o mercado de seguros em Guarulhos e no Brasil.",
+        title: "Blog de Seguros em Guarulhos | Patro Seguros",
+        description: "Guias da Patro sobre seguro auto, empresarial, saúde, vida, residência e consórcio em Guarulhos. Conteúdo local para escolher melhor.",
         h1: "Blog Patro Seguros",
       },
       "/cotacao": {
@@ -1045,7 +1055,7 @@ function getMetadataForRouteInternal(pathname: string): Metadata | null {
       title,
       description,
       canonical: `${DOMAIN}${cleanPath}`,
-      h1: localConfig.title,
+      h1: cleanPath === "/seguros-guarulhos" ? "Seguros em Guarulhos por modalidade" : localConfig.title,
       ogUrl: `${DOMAIN}${cleanPath}`,
       ogType: "website",
       detailedDescription: localConfig.detailedDescription,
@@ -1176,35 +1186,37 @@ function getMetadataForRouteInternal(pathname: string): Metadata | null {
       // Preserva as palavras que distinguem cada artigo, assim como a página React.
       // Comprimento é um alerta editorial, não motivo para cortar automaticamente.
       const fullTitle = post.seoTitle || `${post.title} | Patro Seguros`;
+      const image = new URL(cleanPath === eoArticlePath ? "/images/engenharia-aeroportuaria-projetos.jpg" : getArticleImage(blogSlug), `${DOMAIN}/`).href;
       return {
         title: fullTitle,
         description: post.excerpt,
         socialTitle: fullTitle,
-        ogImage: new URL(blogSlug === "seguro-eo-engenharia-prestadores-servicos-aeroportos" ? "/images/engenharia-aeroportuaria-projetos.jpg" : getArticleImage(blogSlug), `${DOMAIN}/`).href,
-        ogImageAlt: post.title,
-        canonical: `${DOMAIN}${cleanPath}`,
+        ogImage: image,
+        ogImageAlt: cleanPath === eoArticlePath ? post.title : getArticleImageAlt(blogSlug, post.title),
+        canonical,
         h1: post.title,
-        ogUrl: `${DOMAIN}${cleanPath}`,
+        ogUrl: canonical,
         ogType: "article",
         schema: {
           "@context": "https://schema.org",
           "@type": "BlogPosting",
+          "@id": `${canonical}#article`,
+          "url": canonical,
+          "inLanguage": "pt-BR",
           "headline": post.title,
           "description": post.excerpt,
-          "image": [new URL(blogSlug === "seguro-eo-engenharia-prestadores-servicos-aeroportos" ? "/images/engenharia-aeroportuaria-projetos.jpg" : getArticleImage(blogSlug), DOMAIN).href],
+          "image": [image],
           ...(post.date ? { "datePublished": post.date, "dateModified": post.updatedAt || post.date } : {}),
-          "author": { "@type": post.author === "Patro Seguros" ? "Organization" : "Person", "name": post.author },
+          "author": cleanPath === eoArticlePath || post.author === "Patro Seguros"
+            ? { "@type": "Organization", "@id": ORGANIZATION_SCHEMA["@id"], name: post.author }
+            : { "@type": "Person", name: post.author },
           "publisher": {
             "@type": "Organization",
-            "name": "Patro Seguros",
+            "@id": ORGANIZATION_SCHEMA["@id"],
+            "name": ORGANIZATION_SCHEMA.name,
             "logo": { "@type": "ImageObject", "url": `${DOMAIN}/images/logo-full.webp` }
           },
-          ...(cleanPath === eoArticlePath ? {
-            "@id": `${DOMAIN}${cleanPath}#article`,
-            author: { "@id": ORGANIZATION_SCHEMA["@id"], name: post.author },
-            publisher: { "@type": "Organization", "@id": ORGANIZATION_SCHEMA["@id"], name: ORGANIZATION_SCHEMA.name, logo: { "@type": "ImageObject", url: `${DOMAIN}/images/logo-full.webp` } },
-          } : {}),
-          "mainEntityOfPage": { "@type": "WebPage", "@id": `${DOMAIN}${cleanPath}` }
+          "mainEntityOfPage": { "@type": "WebPage", "@id": canonical }
         }
       };
     }
