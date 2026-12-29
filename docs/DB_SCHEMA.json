@@ -10,6 +10,18 @@
   ],
   "funcoes": [
     {
+      "nome": "admin_breadcrumb_rows",
+      "retorno": "SETOF breadcrumb_overrides",
+      "definicao": "CREATE OR REPLACE FUNCTION public.admin_breadcrumb_rows()\n RETURNS SETOF breadcrumb_overrides\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n SELECT b.* FROM public.breadcrumb_overrides b WHERE (select public.has_role(auth.uid(),'admin'::public.app_role)) ORDER BY b.slug\n$function$\n",
+      "argumentos": ""
+    },
+    {
+      "nome": "admin_save_breadcrumb",
+      "retorno": "void",
+      "definicao": "CREATE OR REPLACE FUNCTION public.admin_save_breadcrumb(p_slug text, p_category_label text, p_category_href text, p_pillar_label text, p_pillar_href text, p_notes text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nBEGIN\n IF NOT public.has_role(auth.uid(),'admin'::public.app_role) THEN RAISE EXCEPTION 'Acesso restrito' USING ERRCODE='42501'; END IF;\n INSERT INTO public.breadcrumb_overrides(slug,category_label,category_href,pillar_label,pillar_href,notes,updated_by) VALUES(p_slug,p_category_label,p_category_href,p_pillar_label,p_pillar_href,p_notes,auth.uid()) ON CONFLICT (slug) DO UPDATE SET category_label=excluded.category_label,category_href=excluded.category_href,pillar_label=excluded.pillar_label,pillar_href=excluded.pillar_href,notes=excluded.notes,updated_by=excluded.updated_by,updated_at=now();\nEND;\n$function$\n",
+      "argumentos": "p_slug text, p_category_label text, p_category_href text, p_pillar_label text, p_pillar_href text, p_notes text"
+    },
+    {
       "nome": "bytea_to_text",
       "retorno": "text",
       "definicao": "CREATE OR REPLACE FUNCTION public.bytea_to_text(data bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE STRICT\nAS '$libdir/http', $function$bytea_to_text$function$\n",
@@ -48,13 +60,13 @@
     {
       "nome": "get_web_vitals_correlation",
       "retorno": "TABLE(page text, device_type text, sessions bigint, p75_lcp double precision, p75_cls double precision, p75_inp double precision, good_lcp_pct numeric, good_cls_pct numeric, good_inp_pct numeric, conversions bigint, leads_count bigint, conversion_rate numeric, lead_rate numeric)",
-      "definicao": "CREATE OR REPLACE FUNCTION public.get_web_vitals_correlation(p_days integer DEFAULT 30, p_device text DEFAULT NULL::text)\n RETURNS TABLE(page text, device_type text, sessions bigint, p75_lcp double precision, p75_cls double precision, p75_inp double precision, good_lcp_pct numeric, good_cls_pct numeric, good_inp_pct numeric, conversions bigint, leads_count bigint, conversion_rate numeric, lead_rate numeric)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n  IF NOT public.has_role(auth.uid(), 'admin') THEN\n    RAISE EXCEPTION 'Access denied';\n  END IF;\n\n  RETURN QUERY\n  WITH v AS (\n    SELECT wv.page, wv.device_type, wv.session_id, wv.metric_name, wv.value, wv.rating\n    FROM public.web_vitals_metrics wv\n    WHERE wv.created_at >= now() - (p_days || ' days')::interval\n      AND (p_device IS NULL OR wv.device_type = p_device)\n      AND wv.page IS NOT NULL\n  ),\n  agg AS (\n    SELECT\n      v.page,\n      v.device_type,\n      COUNT(DISTINCT v.session_id) AS sessions,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'LCP') AS p75_lcp,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'CLS') AS p75_cls,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'INP') AS p75_inp,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'LCP' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'LCP'), 0), 1) AS good_lcp_pct,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'CLS' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'CLS'), 0), 1) AS good_cls_pct,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'INP' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'INP'), 0), 1) AS good_inp_pct\n    FROM v\n    GROUP BY v.page, v.device_type\n  ),\n  conv AS (\n    SELECT\n      ce.page_path AS page,\n      COALESCE(NULLIF(\n        CASE\n          WHEN ce.user_agent ILIKE '%mobile%' THEN 'mobile'\n          WHEN ce.user_agent ILIKE '%tablet%' OR ce.user_agent ILIKE '%ipad%' THEN 'tablet'\n          ELSE 'desktop'\n        END, ''), 'desktop') AS device_type,\n      COUNT(*) AS conversions\n    FROM public.conversion_click_events ce\n    WHERE ce.created_at >= now() - (p_days || ' days')::interval\n      AND ce.page_path IS NOT NULL\n    GROUP BY 1, 2\n  ),\n  ld AS (\n    SELECT l.source_page AS page, COUNT(*) AS leads_count\n    FROM public.leads l\n    WHERE l.created_at >= now() - (p_days || ' days')::interval\n      AND l.source_page IS NOT NULL\n    GROUP BY 1\n  )\n  SELECT\n    agg.page,\n    agg.device_type,\n    agg.sessions,\n    agg.p75_lcp,\n    agg.p75_cls,\n    agg.p75_inp,\n    agg.good_lcp_pct,\n    agg.good_cls_pct,\n    agg.good_inp_pct,\n    COALESCE(conv.conversions, 0) AS conversions,\n    COALESCE(ld.leads_count, 0) AS leads_count,\n    ROUND(100.0 * COALESCE(conv.conversions, 0) / NULLIF(agg.sessions, 0), 2) AS conversion_rate,\n    ROUND(100.0 * COALESCE(ld.leads_count, 0) / NULLIF(agg.sessions, 0), 2) AS lead_rate\n  FROM agg\n  LEFT JOIN conv ON conv.page = agg.page AND conv.device_type = agg.device_type\n  LEFT JOIN ld ON ld.page = agg.page\n  ORDER BY agg.sessions DESC;\nEND;\n$function$\n",
+      "definicao": "CREATE OR REPLACE FUNCTION public.get_web_vitals_correlation(p_days integer DEFAULT 30, p_device text DEFAULT NULL::text)\n RETURNS TABLE(page text, device_type text, sessions bigint, p75_lcp double precision, p75_cls double precision, p75_inp double precision, good_lcp_pct numeric, good_cls_pct numeric, good_inp_pct numeric, conversions bigint, leads_count bigint, conversion_rate numeric, lead_rate numeric)\n LANGUAGE plpgsql\n STABLE\n SET search_path TO 'public'\nAS $function$\nBEGIN\n  IF NOT public.has_role(auth.uid(), 'admin') THEN\n    RAISE EXCEPTION 'Access denied';\n  END IF;\n\n  RETURN QUERY\n  WITH v AS (\n    SELECT wv.page, wv.device_type, wv.session_id, wv.metric_name, wv.value, wv.rating\n    FROM public.web_vitals_metrics wv\n    WHERE wv.created_at >= now() - (p_days || ' days')::interval\n      AND (p_device IS NULL OR wv.device_type = p_device)\n      AND wv.page IS NOT NULL\n  ),\n  agg AS (\n    SELECT\n      v.page,\n      v.device_type,\n      COUNT(DISTINCT v.session_id) AS sessions,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'LCP') AS p75_lcp,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'CLS') AS p75_cls,\n      percentile_cont(0.75) WITHIN GROUP (ORDER BY v.value) FILTER (WHERE v.metric_name = 'INP') AS p75_inp,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'LCP' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'LCP'), 0), 1) AS good_lcp_pct,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'CLS' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'CLS'), 0), 1) AS good_cls_pct,\n      ROUND(100.0 * COUNT(*) FILTER (WHERE v.metric_name = 'INP' AND v.rating = 'good')\n            / NULLIF(COUNT(*) FILTER (WHERE v.metric_name = 'INP'), 0), 1) AS good_inp_pct\n    FROM v\n    GROUP BY v.page, v.device_type\n  ),\n  conv AS (\n    SELECT\n      ce.page_path AS page,\n      COALESCE(NULLIF(\n        CASE\n          WHEN ce.user_agent ILIKE '%mobile%' THEN 'mobile'\n          WHEN ce.user_agent ILIKE '%tablet%' OR ce.user_agent ILIKE '%ipad%' THEN 'tablet'\n          ELSE 'desktop'\n        END, ''), 'desktop') AS device_type,\n      COUNT(*) AS conversions\n    FROM public.conversion_click_events ce\n    WHERE ce.created_at >= now() - (p_days || ' days')::interval\n      AND ce.page_path IS NOT NULL\n    GROUP BY 1, 2\n  ),\n  ld AS (\n    SELECT l.source_page AS page, COUNT(*) AS leads_count\n    FROM public.leads l\n    WHERE l.created_at >= now() - (p_days || ' days')::interval\n      AND l.source_page IS NOT NULL\n    GROUP BY 1\n  )\n  SELECT\n    agg.page,\n    agg.device_type,\n    agg.sessions,\n    agg.p75_lcp,\n    agg.p75_cls,\n    agg.p75_inp,\n    agg.good_lcp_pct,\n    agg.good_cls_pct,\n    agg.good_inp_pct,\n    COALESCE(conv.conversions, 0) AS conversions,\n    COALESCE(ld.leads_count, 0) AS leads_count,\n    ROUND(100.0 * COALESCE(conv.conversions, 0) / NULLIF(agg.sessions, 0), 2) AS conversion_rate,\n    ROUND(100.0 * COALESCE(ld.leads_count, 0) / NULLIF(agg.sessions, 0), 2) AS lead_rate\n  FROM agg\n  LEFT JOIN conv ON conv.page = agg.page AND conv.device_type = agg.device_type\n  LEFT JOIN ld ON ld.page = agg.page\n  ORDER BY agg.sessions DESC;\nEND;\n$function$\n",
       "argumentos": "p_days integer DEFAULT 30, p_device text DEFAULT NULL::text"
     },
     {
       "nome": "get_web_vitals_timeseries",
       "retorno": "TABLE(day date, p75_value double precision, samples bigint)",
-      "definicao": "CREATE OR REPLACE FUNCTION public.get_web_vitals_timeseries(p_metric text, p_page text DEFAULT NULL::text, p_device text DEFAULT NULL::text, p_days integer DEFAULT 30)\n RETURNS TABLE(day date, p75_value double precision, samples bigint)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n  IF NOT public.has_role(auth.uid(), 'admin') THEN\n    RAISE EXCEPTION 'Access denied';\n  END IF;\n\n  RETURN QUERY\n  SELECT\n    date_trunc('day', wv.created_at)::date AS day,\n    percentile_cont(0.75) WITHIN GROUP (ORDER BY wv.value) AS p75_value,\n    COUNT(*) AS samples\n  FROM public.web_vitals_metrics wv\n  WHERE wv.created_at >= now() - (p_days || ' days')::interval\n    AND wv.metric_name = p_metric\n    AND (p_page IS NULL OR wv.page = p_page)\n    AND (p_device IS NULL OR wv.device_type = p_device)\n  GROUP BY 1\n  ORDER BY 1;\nEND;\n$function$\n",
+      "definicao": "CREATE OR REPLACE FUNCTION public.get_web_vitals_timeseries(p_metric text, p_page text DEFAULT NULL::text, p_device text DEFAULT NULL::text, p_days integer DEFAULT 30)\n RETURNS TABLE(day date, p75_value double precision, samples bigint)\n LANGUAGE plpgsql\n STABLE\n SET search_path TO 'public'\nAS $function$\nBEGIN\n  IF NOT public.has_role(auth.uid(), 'admin') THEN\n    RAISE EXCEPTION 'Access denied';\n  END IF;\n\n  RETURN QUERY\n  SELECT\n    date_trunc('day', wv.created_at)::date AS day,\n    percentile_cont(0.75) WITHIN GROUP (ORDER BY wv.value) AS p75_value,\n    COUNT(*) AS samples\n  FROM public.web_vitals_metrics wv\n  WHERE wv.created_at >= now() - (p_days || ' days')::interval\n    AND wv.metric_name = p_metric\n    AND (p_page IS NULL OR wv.page = p_page)\n    AND (p_device IS NULL OR wv.device_type = p_device)\n  GROUP BY 1\n  ORDER BY 1;\nEND;\n$function$\n",
       "argumentos": "p_metric text, p_page text DEFAULT NULL::text, p_device text DEFAULT NULL::text, p_days integer DEFAULT 30"
     },
     {
@@ -66,7 +78,7 @@
     {
       "nome": "has_role",
       "retorno": "boolean",
-      "definicao": "CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role)\n$function$\n",
+      "definicao": "CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role app_role)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n SELECT EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _user_id AND ur.role = _role AND (_user_id = (select auth.uid()) OR (select auth.jwt()->>'role') = 'service_role' OR EXISTS (SELECT 1 FROM public.user_roles a WHERE a.user_id = (select auth.uid()) AND a.role = 'admin'::public.app_role)))\n$function$\n",
       "argumentos": "_user_id uuid, _role app_role"
     },
     {
@@ -78,19 +90,13 @@
     {
       "nome": "http_delete",
       "retorno": "http_response",
-      "definicao": "CREATE OR REPLACE FUNCTION public.http_delete(uri character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('DELETE', $1, NULL, NULL, NULL)::public.http_request) $function$\n",
-      "argumentos": "uri character varying"
-    },
-    {
-      "nome": "http_delete",
-      "retorno": "http_response",
       "definicao": "CREATE OR REPLACE FUNCTION public.http_delete(uri character varying, content character varying, content_type character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('DELETE', $1, NULL, $3, $2)::public.http_request) $function$\n",
       "argumentos": "uri character varying, content character varying, content_type character varying"
     },
     {
-      "nome": "http_get",
+      "nome": "http_delete",
       "retorno": "http_response",
-      "definicao": "CREATE OR REPLACE FUNCTION public.http_get(uri character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('GET', $1, NULL, NULL, NULL)::public.http_request) $function$\n",
+      "definicao": "CREATE OR REPLACE FUNCTION public.http_delete(uri character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('DELETE', $1, NULL, NULL, NULL)::public.http_request) $function$\n",
       "argumentos": "uri character varying"
     },
     {
@@ -98,6 +104,12 @@
       "retorno": "http_response",
       "definicao": "CREATE OR REPLACE FUNCTION public.http_get(uri character varying, data jsonb)\n RETURNS http_response\n LANGUAGE sql\nAS $function$\n        SELECT public.http(('GET', $1 || '?' || public.urlencode($2), NULL, NULL, NULL)::public.http_request)\n    $function$\n",
       "argumentos": "uri character varying, data jsonb"
+    },
+    {
+      "nome": "http_get",
+      "retorno": "http_response",
+      "definicao": "CREATE OR REPLACE FUNCTION public.http_get(uri character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('GET', $1, NULL, NULL, NULL)::public.http_request) $function$\n",
+      "argumentos": "uri character varying"
     },
     {
       "nome": "http_head",
@@ -126,14 +138,14 @@
     {
       "nome": "http_post",
       "retorno": "http_response",
-      "definicao": "CREATE OR REPLACE FUNCTION public.http_post(uri character varying, data jsonb)\n RETURNS http_response\n LANGUAGE sql\nAS $function$\n        SELECT public.http(('POST', $1, NULL, 'application/x-www-form-urlencoded', public.urlencode($2))::public.http_request)\n    $function$\n",
-      "argumentos": "uri character varying, data jsonb"
+      "definicao": "CREATE OR REPLACE FUNCTION public.http_post(uri character varying, content character varying, content_type character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('POST', $1, NULL, $3, $2)::public.http_request) $function$\n",
+      "argumentos": "uri character varying, content character varying, content_type character varying"
     },
     {
       "nome": "http_post",
       "retorno": "http_response",
-      "definicao": "CREATE OR REPLACE FUNCTION public.http_post(uri character varying, content character varying, content_type character varying)\n RETURNS http_response\n LANGUAGE sql\nAS $function$ SELECT public.http(('POST', $1, NULL, $3, $2)::public.http_request) $function$\n",
-      "argumentos": "uri character varying, content character varying, content_type character varying"
+      "definicao": "CREATE OR REPLACE FUNCTION public.http_post(uri character varying, data jsonb)\n RETURNS http_response\n LANGUAGE sql\nAS $function$\n        SELECT public.http(('POST', $1, NULL, 'application/x-www-form-urlencoded', public.urlencode($2))::public.http_request)\n    $function$\n",
+      "argumentos": "uri character varying, data jsonb"
     },
     {
       "nome": "http_put",
@@ -222,12 +234,6 @@
     {
       "nome": "urlencode",
       "retorno": "text",
-      "definicao": "CREATE OR REPLACE FUNCTION public.urlencode(string bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE STRICT\nAS '$libdir/http', $function$urlencode$function$\n",
-      "argumentos": "string bytea"
-    },
-    {
-      "nome": "urlencode",
-      "retorno": "text",
       "definicao": "CREATE OR REPLACE FUNCTION public.urlencode(data jsonb)\n RETURNS text\n LANGUAGE c\n IMMUTABLE STRICT\nAS '$libdir/http', $function$urlencode_jsonb$function$\n",
       "argumentos": "data jsonb"
     },
@@ -236,6 +242,12 @@
       "retorno": "text",
       "definicao": "CREATE OR REPLACE FUNCTION public.urlencode(string character varying)\n RETURNS text\n LANGUAGE c\n IMMUTABLE STRICT\nAS '$libdir/http', $function$urlencode$function$\n",
       "argumentos": "string character varying"
+    },
+    {
+      "nome": "urlencode",
+      "retorno": "text",
+      "definicao": "CREATE OR REPLACE FUNCTION public.urlencode(string bytea)\n RETURNS text\n LANGUAGE c\n IMMUTABLE STRICT\nAS '$libdir/http', $function$urlencode$function$\n",
+      "argumentos": "string bytea"
     },
     {
       "nome": "validate_lead_data",
@@ -4358,9 +4370,9 @@
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
-      "using": "(auth.role() = 'service_role'::text)",
+      "using": "true",
       "policy": "Service role can delete customer responsible history",
       "tabela": "customer_responsible_history",
       "comando": "DELETE",
@@ -4369,25 +4381,25 @@
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
       "using": null,
       "policy": "Service role can insert customer responsible history",
       "tabela": "customer_responsible_history",
       "comando": "INSERT",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.role() = 'service_role'::text)"
+      "with_check": "true"
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
-      "using": "(auth.role() = 'service_role'::text)",
+      "using": "true",
       "policy": "Service role can update customer responsible history",
       "tabela": "customer_responsible_history",
       "comando": "UPDATE",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.role() = 'service_role'::text)"
+      "with_check": "true"
     },
     {
       "roles": [
@@ -4692,14 +4704,14 @@
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
       "using": null,
       "policy": "Service role can insert leads",
       "tabela": "leads",
       "comando": "INSERT",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.role() = 'service_role'::text)"
+      "with_check": "true"
     },
     {
       "roles": [
@@ -4791,25 +4803,25 @@
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
       "using": null,
       "policy": "Service role can insert partial quotes",
       "tabela": "partial_quotes",
       "comando": "INSERT",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.role() = 'service_role'::text)"
+      "with_check": "true"
     },
     {
       "roles": [
-        "public"
+        "service_role"
       ],
-      "using": "(auth.role() = 'service_role'::text)",
+      "using": "true",
       "policy": "Service role can update partial quotes",
       "tabela": "partial_quotes",
       "comando": "UPDATE",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.role() = 'service_role'::text)"
+      "with_check": "true"
     },
     {
       "roles": [
@@ -4879,15 +4891,14 @@
     },
     {
       "roles": [
-        "anon",
-        "authenticated"
+        "service_role"
       ],
       "using": null,
       "policy": "Anyone can create referrals",
       "tabela": "referrals",
       "comando": "INSERT",
       "permissiva": "PERMISSIVE",
-      "with_check": "(((char_length(btrim(referred_name)) >= 2) AND (char_length(btrim(referred_name)) <= 120)) AND ((referred_email IS NOT NULL) OR (referred_phone IS NOT NULL)) AND ((status IS NULL) OR (status = 'pendente'::text)) AND ((reward_given IS NULL) OR (reward_given = false)) AND (conversion_date IS NULL))"
+      "with_check": "true"
     },
     {
       "roles": [
@@ -5230,7 +5241,7 @@
       "trigger": "set_tasks_updated_at"
     }
   ],
-  "gerado_em": "2026-12-15T19:06:44.287071+00:00",
+  "gerado_em": "2026-12-29T13:41:18.179127+00:00",
   "rls_ativo": {
     "leads": true,
     "tasks": true,
@@ -5296,7 +5307,7 @@
     "email_send_log": 0,
     "monitored_urls": 0,
     "partial_quotes": 0,
-    "seo_audit_runs": 165,
+    "seo_audit_runs": 0,
     "insurance_sales": 0,
     "sitemap_history": 0,
     "email_send_state": 0,
@@ -5309,8 +5320,8 @@
     "contact_insurances": 0,
     "lead_quote_history": 0,
     "relationship_rules": 0,
-    "seo_audit_findings": 172319,
-    "web_vitals_metrics": 3767,
+    "seo_audit_findings": 0,
+    "web_vitals_metrics": 0,
     "breadcrumb_overrides": 0,
     "domain_health_checks": 0,
     "gsc_indexation_alerts": 0,
@@ -5604,5 +5615,5 @@
     }
   ],
   "triggers_auth_users": [],
-  "geckoai_sincronizado_em": "2026-12-15T19:06:47.977Z"
+  "geckoai_sincronizado_em": "2026-12-29T13:41:21.989Z"
 }
