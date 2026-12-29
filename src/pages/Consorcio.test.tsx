@@ -41,6 +41,10 @@ function fill() {
 describe("Solicitação de consórcio", () => {
   it("envia ao CRM e e-mail e confirma sem depender de popup", async () => {
     fireEvent.submit(fill());
+    // Ambos devem começar antes de resolver a primeira promessa do envio.
+    expect(submitLead).toHaveBeenCalledOnce();
+    expect(safeInvoke).toHaveBeenCalledOnce();
+    expect(toast.success).not.toHaveBeenCalled();
     await waitFor(() => expect(toast.success).toHaveBeenCalledOnce());
     expect(submitLead).toHaveBeenCalledWith(expect.objectContaining({ insurance_type: "Consórcio", source_page: "/consorcio", raw_data: expect.objectContaining({ tipo_consorcio: "Pesados e agro", cenario_educativo: "Cenário educativo de teste" }) }));
     expect(safeInvoke).toHaveBeenCalledWith("send-form-email", expect.objectContaining({ textBody: expect.stringContaining("Cenário educativo de teste") }));

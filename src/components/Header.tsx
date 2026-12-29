@@ -2,7 +2,7 @@ import { useState, useMemo, memo, useEffect, useCallback } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SmartLink } from "./SmartLink";
 import DesktopNavDisclosure from "./DesktopNavDisclosure";
-import { catalogoSeguros, correspondeBuscaCatalogo } from "@/data/catalogoSeguros";
+import { buscarNoCatalogo, catalogoSeguros } from "@/data/catalogoSeguros";
 import { Menu, X, Phone, Mail, Instagram, Facebook, Linkedin, ChevronDown, MapPin, Search, Star, MessageCircle, PawPrint, Stethoscope, RotateCcw, ArrowRight, User as UserIcon, Car, ShieldCheck, Trash2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -35,6 +35,44 @@ const MobileSection = ({ id, label, isOpen, onToggle, children }: { id: string; 
     </div>
   </div>
 );
+
+// O painel só monta o catálogo quando aberto. Não criar os links a cada render do Header.
+const DesktopCatalog = memo(function DesktopCatalog() {
+  return (
+    <div className="grid grid-cols-2 gap-6">
+      {catalogoSeguros.map((grupo) => (
+        <section key={grupo.id} aria-label={grupo.title}>
+          <SmartLink to={`/todos-os-seguros#${grupo.id}`} className="block mb-2 text-sm font-semibold text-primary hover:underline">{grupo.title}</SmartLink>
+          <ul className="space-y-1">
+            {grupo.items.map((item) => (
+              <li key={item.to}><SmartLink to={item.to} className="block rounded px-2 py-1.5 text-[13px] hover:bg-muted hover:text-primary">{item.label}</SmartLink></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+});
+
+const MobileLink = ({ to, children, close }: { to: string; children: React.ReactNode; close: () => void }) => (
+  <SmartLink to={to} className="block py-1.5 px-2 text-[13px] text-foreground/60 hover:text-primary rounded-md hover:bg-muted/50 transition-base" onClick={close}>
+    {children}
+  </SmartLink>
+);
+
+const MobileCatalog = memo(function MobileCatalog({ openSection, onToggle, close }: {
+  openSection: string | null;
+  onToggle: (section: string) => void;
+  close: () => void;
+}) {
+  return <>{catalogoSeguros.map((grupo) => (
+    <MobileSection key={grupo.id} id={grupo.id} label={grupo.title} isOpen={openSection === grupo.id} onToggle={onToggle}>
+      {openSection === grupo.id ? grupo.items.map((item) => (
+        <MobileLink key={item.to} to={item.to} close={close}>{item.label}</MobileLink>
+      )) : null}
+    </MobileSection>
+  ))}</>;
+});
 
 const Header = memo(() => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -226,14 +264,7 @@ const Header = memo(() => {
 
 
 
-  const allMobileLinks = useMemo(() => catalogoSeguros.flatMap((grupo) =>
-    grupo.items.map((item) => ({ ...item, section: grupo.id, categoria: grupo.title }))
-  ), []);
-
-  const searchResults = useMemo(() => {
-    if (!mobileSearch.trim()) return [];
-    return allMobileLinks.filter((item) => correspondeBuscaCatalogo(item, mobileSearch, item.categoria));
-  }, [mobileSearch, allMobileLinks]);
+  const searchResults = useMemo(() => buscarNoCatalogo(mobileSearch), [mobileSearch]);
 
   const toggleMobileSection = useCallback((section: string) => {
     setOpenMobileSection(prev => prev === section ? null : section);
@@ -243,12 +274,6 @@ const Header = memo(() => {
     setIsMenuOpen(false); 
     setMobileSearch(""); 
   }, []);
-
-  const MobileLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
-    <SmartLink to={to} className="block py-1.5 px-2 text-[13px] text-foreground/60 hover:text-primary rounded-md hover:bg-muted/50 transition-base" onClick={close}>
-      {children}
-    </SmartLink>
-  );
 
   return (
     <>
@@ -321,18 +346,7 @@ const Header = memo(() => {
               <DesktopNavDisclosure label="Todos os seguros" panelClassName="left-0 w-[min(760px,70vw)]">
                 <div className="bg-card rounded-xl shadow-xl border p-5 max-h-[70vh] overflow-y-auto overscroll-contain">
                   <SmartLink to="/todos-os-seguros" className="block mb-4 font-semibold text-primary hover:underline">Ver catálogo completo de seguros, saúde e consórcio →</SmartLink>
-                  <div className="grid grid-cols-2 gap-6">
-                    {catalogoSeguros.map((grupo) => (
-                      <section key={grupo.id} aria-label={grupo.title}>
-                        <SmartLink to={`/todos-os-seguros#${grupo.id}`} className="block mb-2 text-sm font-semibold text-primary hover:underline">{grupo.title}</SmartLink>
-                        <ul className="space-y-1">
-                          {grupo.items.map((item) => (
-                            <li key={item.to}><SmartLink to={item.to} className="block rounded px-2 py-1.5 text-[13px] hover:bg-muted hover:text-primary">{item.label}</SmartLink></li>
-                          ))}
-                        </ul>
-                      </section>
-                    ))}
-                  </div>
+                  <DesktopCatalog />
                 </div>
               </DesktopNavDisclosure>
 
@@ -628,21 +642,15 @@ const Header = memo(() => {
           </div>
 
           <div className="space-y-1" hidden={!!mobileSearch.trim()}>
-            {catalogoSeguros.map((grupo) => (
-              <MobileSection key={grupo.id} id={grupo.id} label={grupo.title} isOpen={openMobileSection === grupo.id} onToggle={toggleMobileSection}>
-                {grupo.items.map((item) => (
-                  <MobileLink key={item.to} to={item.to}>{item.label}</MobileLink>
-                ))}
-              </MobileSection>
-            ))}
+            <MobileCatalog openSection={openMobileSection} onToggle={toggleMobileSection} close={close} />
 
             <MobileSection id="atendimento" label="Atendimento" isOpen={openMobileSection === "atendimento"} onToggle={toggleMobileSection}>
-              <MobileLink to="/cotacao">Solicitar Cotação</MobileLink>
-              <MobileLink to="/contato">Renovar Seguro</MobileLink>
-              <MobileLink to="/central-de-sinistro">Central de Sinistro</MobileLink>
-               <MobileLink to="/telefones-seguradoras">Telefones e 0800</MobileLink>
-               <MobileLink to="/consulta-tabela-fipe">Consulta Tabela FIPE</MobileLink>
-              <MobileLink to="/verificar-susep">Verificar habilitação SUSEP</MobileLink>
+              <MobileLink to="/cotacao" close={close}>Solicitar Cotação</MobileLink>
+              <MobileLink to="/contato" close={close}>Renovar Seguro</MobileLink>
+              <MobileLink to="/central-de-sinistro" close={close}>Central de Sinistro</MobileLink>
+              <MobileLink to="/telefones-seguradoras" close={close}>Telefones e 0800</MobileLink>
+              <MobileLink to="/consulta-tabela-fipe" close={close}>Consulta Tabela FIPE</MobileLink>
+              <MobileLink to="/verificar-susep" close={close}>Verificar habilitação SUSEP</MobileLink>
               <Link to="/crm" className="block py-2 px-2 text-[13px] font-bold text-primary" onClick={close}>Área do Cliente</Link>
             </MobileSection>
 

@@ -8,6 +8,12 @@ import quoteFormSource from "../components/InsuranceQuoteForm.tsx?raw";
 describe("carregamento das páginas públicas", () => {
   it.each([
     "Blog", "LpMaquinasEquipamentos", "LpTransportes360",
+    "NichoLojistasGuarulhos", "SeoVistoriaVeicularGuarulhos", "SeguroVistoriadoraVeicular",
+    "LandingPages", "LandingSeguroMotoEntregador", "LandingMedSenior", "LandingAlice",
+    "LandingSeguroAuto", "LandingSeguroAutoPremium", "LandingPlanoSaude", "LandingSeguroEmpresarial",
+    "LandingSeguroResidencial", "LandingSeguroVida", "LandingSeguroMoto", "LandingSeguroGalpoes",
+    "LandingSeguroGalpaoAlugado", "LandingConsorcio", "LandingSeguroCelular",
+    "LandingSeguroMotoristaApp", "LandingSeguroAcidentesPessoais",
     "BlogVistoriaVeicular", "BlogOdontologia", "BlogClinicasVeterinarias",
     "PatroPrivate", "SeoLocalPage", "SeoSeguroAutoPorModeloGuarulhos",
     "GrandeSaoPaulo", "BairroHubSp", "SeguroAutoBairroSp",

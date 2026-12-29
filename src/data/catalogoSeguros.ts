@@ -222,7 +222,29 @@ export const catalogoSeguros: CatalogoPerfil[] = [
 export const normalizarBuscaCatalogo = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-export const correspondeBuscaCatalogo = (item: CatalogoItem, busca: string, categoria = "") => {
-  const texto = normalizarBuscaCatalogo(`${item.label} ${item.short} ${categoria}`);
-  return normalizarBuscaCatalogo(busca).split(/\s+/).every((termo) => texto.includes(termo));
-};
+const textoDoItem = (item: CatalogoItem, categoria: string) =>
+  normalizarBuscaCatalogo(`${item.label} ${item.short} ${categoria}`);
+
+const termosDaBusca = (busca: string) => normalizarBuscaCatalogo(busca).split(/\s+/);
+const contemTermos = (texto: string, termos: string[]) => termos.every((termo) => texto.includes(termo));
+
+export const correspondeBuscaCatalogo = (item: CatalogoItem, busca: string, categoria = "") =>
+  contemTermos(textoDoItem(item, categoria), termosDaBusca(busca));
+
+// Índice limitado aos produtos estáticos. Só é criado na primeira pesquisa e não guarda buscas.
+const criarIndice = () => catalogoSeguros.flatMap((grupo) =>
+  grupo.items.map((item) => ({
+    section: grupo.id,
+    to: item.to,
+    label: item.label,
+    texto: textoDoItem(item, grupo.title),
+  })),
+);
+let indice: ReturnType<typeof criarIndice> | undefined;
+
+export function buscarNoCatalogo(busca: string) {
+  if (!busca.trim()) return [];
+  const termos = termosDaBusca(busca);
+  indice ??= criarIndice();
+  return indice.filter((item) => contemTermos(item.texto, termos));
+}

@@ -48,10 +48,10 @@ const lazyWithRetry = (componentImport: () => Promise<{ default: any }>, routeNa
   });
 };
 
-// Conteúdo público e comercial disponível sem uma segunda espera por rota.
-import NichoLojistasGuarulhos from "./pages/NichoLojistasGuarulhos";
-import SeoVistoriaVeicularGuarulhos from "./pages/SeoVistoriaVeicularGuarulhos";
-import SeguroVistoriadoraVeicular from "./pages/SeguroVistoriadoraVeicular";
+// Conteúdo específico de lojistas e vistorias, carregado somente na rota correspondente.
+const NichoLojistasGuarulhos = lazyWithRetry(() => import("./pages/NichoLojistasGuarulhos"), "NichoLojistasGuarulhos");
+const SeoVistoriaVeicularGuarulhos = lazyWithRetry(() => import("./pages/SeoVistoriaVeicularGuarulhos"), "SeoVistoriaVeicularGuarulhos");
+const SeguroVistoriadoraVeicular = lazyWithRetry(() => import("./pages/SeguroVistoriadoraVeicular"), "SeguroVistoriadoraVeicular");
 // As centrais e seus detalhes têm conteúdo próprio, desnecessário fora dessas rotas.
 const CentralDeGuias = lazyWithRetry(() => import("./pages/CentralDeGuias"), "CentralDeGuias");
 const CentralDePerguntas = lazyWithRetry(() => import("./pages/CentralDePerguntas"), "CentralDePerguntas");
@@ -230,7 +230,7 @@ import SeoSeguroVidaSaudeGuarulhos from "./pages/SeoSeguroVidaSaudeGuarulhos";
 import SeoSeguroFrotaGuarulhos from "./pages/SeoSeguroFrotaGuarulhos";
 import SeoSegurosPmeGuarulhos from "./pages/SeoSegurosPmeGuarulhos";
 import SeoSeguroMotoGuarulhos from "./pages/SeoSeguroMotoGuarulhos";
-import LandingSeguroMotoEntregador from "./pages/LandingSeguroMotoEntregador";
+const LandingSeguroMotoEntregador = lazyWithRetry(() => import("./pages/LandingSeguroMotoEntregador"), "LandingSeguroMotoEntregador");
 import SeoSeguroCondominioGuarulhos from "./pages/SeoSeguroCondominioGuarulhos";
 import SeoSegurosShoppingMaiaCidadeMaia from "./pages/SeoSegurosShoppingMaiaCidadeMaia";
 import HubSegurosGuarulhosDefinitivo from "./pages/HubSegurosGuarulhos";
@@ -258,10 +258,10 @@ import Index from "./pages/Index";
 const LpMaquinasEquipamentos = lazyWithRetry(() => import("./pages/LpMaquinasEquipamentos"), "LpMaquinasEquipamentos");
 const LpTransportes360 = lazyWithRetry(() => import("./pages/LpTransportes360"), "LpTransportes360");
 import SolucoesEmpresariais from "./pages/SolucoesEmpresariais";
-import LpSeguroLocadorasEquipamentos from "./pages/lp/SeguroLocadorasEquipamentos";
-import LpSeguroGalpoesCentrosDistribuicao from "./pages/lp/SeguroGalpoesCentrosDistribuicao";
-import LpSeguroCiberneticoEmpresas from "./pages/lp/SeguroCiberneticoEmpresas";
-import LpResponsabilidadeAdminProf from "./pages/lp/ResponsabilidadeAdministradoresProfissionais";
+const LpSeguroLocadorasEquipamentos = lazyWithRetry(() => import("./pages/lp/SeguroLocadorasEquipamentos"), "LpSeguroLocadorasEquipamentos");
+const LpSeguroGalpoesCentrosDistribuicao = lazyWithRetry(() => import("./pages/lp/SeguroGalpoesCentrosDistribuicao"), "LpSeguroGalpoesCentrosDistribuicao");
+const LpSeguroCiberneticoEmpresas = lazyWithRetry(() => import("./pages/lp/SeguroCiberneticoEmpresas"), "LpSeguroCiberneticoEmpresas");
+const LpResponsabilidadeAdminProf = lazyWithRetry(() => import("./pages/lp/ResponsabilidadeAdministradoresProfissionais"), "LpResponsabilidadeAdminProf");
 
 import CentralDeSinistro from "./pages/CentralDeSinistro";
 import TelefonesSeguradoras from "./pages/TelefonesSeguradoras";
@@ -359,22 +359,23 @@ import SeguroAppMotoristaAplicativo from "./pages/SeguroAppMotoristaAplicativo";
 import SeguroAppTaxiExecutivo from "./pages/SeguroAppTaxiExecutivo";
 import SeguroAppOnibusVansFrotas from "./pages/SeguroAppOnibusVansFrotas";
 
-import LandingPages from "./pages/LandingPages";
-import LandingSeguroAuto from "./pages/LandingSeguroAuto";
-import LandingSeguroAutoPremium from "./pages/LandingSeguroAutoPremium";
-import LandingPlanoSaude from "./pages/LandingPlanoSaude";
-import LandingSeguroEmpresarial from "./pages/LandingSeguroEmpresarial";
-import LandingSeguroResidencial from "./pages/LandingSeguroResidencial";
-import LandingSeguroVida from "./pages/LandingSeguroVida";
-import LandingSeguroMoto from "./pages/LandingSeguroMoto";
-import LandingSeguroGalpoes from "./pages/LandingSeguroGalpoes";
-import LandingSeguroGalpaoAlugado from "./pages/LandingSeguroGalpaoAlugado";
-import LandingConsorcio from "./pages/LandingConsorcio";
-import LandingSeguroCelular from "./pages/LandingSeguroCelular";
-import LandingSeguroMotoristaApp from "./pages/LandingSeguroMotoristaApp";
-import LandingMedSenior from "./pages/LandingMedSenior";
-import LandingAlice from "./pages/LandingAlice";
-import LandingSeguroAcidentesPessoais from "./pages/LandingSeguroAcidentesPessoais";
+// As campanhas têm formulários e conteúdo próprios, fora da abertura do site.
+const LandingPages = lazyWithRetry(() => import("./pages/LandingPages"), "LandingPages");
+const LandingSeguroAuto = lazyWithRetry(() => import("./pages/LandingSeguroAuto"), "LandingSeguroAuto");
+const LandingSeguroAutoPremium = lazyWithRetry(() => import("./pages/LandingSeguroAutoPremium"), "LandingSeguroAutoPremium");
+const LandingPlanoSaude = lazyWithRetry(() => import("./pages/LandingPlanoSaude"), "LandingPlanoSaude");
+const LandingSeguroEmpresarial = lazyWithRetry(() => import("./pages/LandingSeguroEmpresarial"), "LandingSeguroEmpresarial");
+const LandingSeguroResidencial = lazyWithRetry(() => import("./pages/LandingSeguroResidencial"), "LandingSeguroResidencial");
+const LandingSeguroVida = lazyWithRetry(() => import("./pages/LandingSeguroVida"), "LandingSeguroVida");
+const LandingSeguroMoto = lazyWithRetry(() => import("./pages/LandingSeguroMoto"), "LandingSeguroMoto");
+const LandingSeguroGalpoes = lazyWithRetry(() => import("./pages/LandingSeguroGalpoes"), "LandingSeguroGalpoes");
+const LandingSeguroGalpaoAlugado = lazyWithRetry(() => import("./pages/LandingSeguroGalpaoAlugado"), "LandingSeguroGalpaoAlugado");
+const LandingConsorcio = lazyWithRetry(() => import("./pages/LandingConsorcio"), "LandingConsorcio");
+const LandingSeguroCelular = lazyWithRetry(() => import("./pages/LandingSeguroCelular"), "LandingSeguroCelular");
+const LandingSeguroMotoristaApp = lazyWithRetry(() => import("./pages/LandingSeguroMotoristaApp"), "LandingSeguroMotoristaApp");
+const LandingMedSenior = lazyWithRetry(() => import("./pages/LandingMedSenior"), "LandingMedSenior");
+const LandingAlice = lazyWithRetry(() => import("./pages/LandingAlice"), "LandingAlice");
+const LandingSeguroAcidentesPessoais = lazyWithRetry(() => import("./pages/LandingSeguroAcidentesPessoais"), "LandingSeguroAcidentesPessoais");
 import FAQ from "./pages/FAQ";
 const SobreGuarulhos = lazy(() => import("./pages/SobreGuarulhos"));
 const PoliticaPrivacidade = lazy(() => import("./pages/PoliticaPrivacidade"));

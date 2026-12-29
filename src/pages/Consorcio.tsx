@@ -88,21 +88,23 @@ export default function Consorcio() {
     submittingRef.current = true;
     setLoading(true);
     try {
-      const { error: crmError } = await submitLead({
-        full_name: name, phone: whatsapp, email: null, insurance_type: "Consórcio", source_page: "/consorcio",
-        raw_data: { cidade: city, tipo_consorcio: tipo, credito_aproximado: credito, melhor_horario: horario, origem: "consorcio_simulacao", cenario_educativo: scenarioSummary || null },
-      });
-      if (crmError) console.error("Erro ao registrar lead de consórcio no CRM:", crmError);
       const rows = [
         ["Nome", name], ["WhatsApp", whatsapp], ["Cidade", city], ["Tipo de consórcio", tipo],
         ["Crédito aproximado", credito], ["Melhor horário", horario], ["Origem", "/consorcio"],
         ["Cenário educativo", scenarioSummary || "Não informado"],
       ];
-      const { error: emailError } = await safeInvoke("send-form-email", {
-        subject: `Nova Simulação — Consórcio (${tipo})`,
-        textBody: `Nova solicitação de simulação de consórcio.\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}`,
-        htmlBody: `<h2>Nova Simulação de Consórcio — ${escapeHtml(tipo)}</h2><table>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>`,
-      });
+      const [{ error: crmError }, { error: emailError }] = await Promise.all([
+        submitLead({
+          full_name: name, phone: whatsapp, email: null, insurance_type: "Consórcio", source_page: "/consorcio",
+          raw_data: { cidade: city, tipo_consorcio: tipo, credito_aproximado: credito, melhor_horario: horario, origem: "consorcio_simulacao", cenario_educativo: scenarioSummary || null },
+        }),
+        safeInvoke("send-form-email", {
+          subject: `Nova Simulação — Consórcio (${tipo})`,
+          textBody: `Nova solicitação de simulação de consórcio.\n\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}`,
+          htmlBody: `<h2>Nova Simulação de Consórcio — ${escapeHtml(tipo)}</h2><table>${rows.map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("")}</table>`,
+        }),
+      ]);
+      if (crmError) console.error("Erro ao registrar lead de consórcio no CRM:", crmError);
       if (emailError && crmError) {
         handleSupabaseError(emailError, "Não foi possível registrar sua simulação digitalmente.");
         setConfirmation({ message: `O envio digital falhou. Seus campos foram mantidos: tente novamente ou fale com a Patro pelo WhatsApp ou telefone ${EMPRESA.telefone}.`, url: whatsappUrl });

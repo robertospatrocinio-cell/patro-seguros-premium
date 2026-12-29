@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import appSource from "../App.tsx?raw";
 import b2bSource from "./b2bRoutes.ts?raw";
 import { landingPagesData } from "./landingPages";
-import { catalogoSeguros, correspondeBuscaCatalogo } from "./catalogoSeguros";
+import { buscarNoCatalogo, catalogoSeguros, correspondeBuscaCatalogo } from "./catalogoSeguros";
 
 const items = catalogoSeguros.flatMap((grupo) => grupo.items);
 
@@ -41,6 +41,16 @@ describe("Catálogo compartilhado pelos menus", () => {
       "/consorcio-imoveis", "/consorcio-veiculos-pesados",
       "/seguro-clinica-veterinaria", "/seguro-hospital-veterinario",
     ]) expect(paths).toContain(path);
+  });
+
+  it("mantém os resultados e a ordem do catálogo em buscas sucessivas no menu", () => {
+    for (const busca of ["seguro", "agrícolas  MAQUINAS", "saude", "sem-resultado-xyz", "seguro"]) {
+      const esperado = catalogoSeguros.flatMap((grupo) => grupo.items
+        .filter((item) => correspondeBuscaCatalogo(item, busca, grupo.title))
+        .map((item) => item.to));
+      expect(buscarNoCatalogo(busca).map((item) => item.to)).toEqual(esperado);
+    }
+    expect(buscarNoCatalogo("   ")).toEqual([]);
   });
 
   it("encontra termos sem acento e palavras em ordem diferente", () => {
