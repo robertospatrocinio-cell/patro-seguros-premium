@@ -39,7 +39,7 @@ export function readProgress(input: unknown) {
 export async function restoreQuote(link: QuoteLink) {
   // Older links are untrusted form input, not proof of ownership or identity.
   if (link.legacy && link.legacy.length <= 32000) {
-    const legacy = JSON.parse(atob(link.legacy.replaceAll(" ", "+")));
+    const legacy = JSON.parse(atob(link.legacy.replace(/ /g, "+")));
     const age = Date.now() - legacy.timestamp;
     if (!Number.isSafeInteger(legacy.timestamp) || age < 0 || age >= 86400000) throw new Error("Expired link");
     return readProgress(legacy);

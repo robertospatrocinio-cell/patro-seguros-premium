@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { EMPRESA } from "@/config/empresa";
 import { PATRO_SOCIAL_PROOF } from "@/lib/patroSocialProof";
 import { trackWhatsAppClick, trackCotacaoClick } from "@/lib/tracking";
+import founders480 from "@/assets/patro-seguros-roberto-sandra-atendimento-consultivo-480.webp.asset.json";
+import founders768 from "@/assets/patro-seguros-roberto-sandra-atendimento-consultivo-768.webp.asset.json";
+import founders1122 from "@/assets/patro-seguros-roberto-sandra-atendimento-consultivo-1122.webp.asset.json";
 
 const WHATSAPP_URL = `https://wa.me/${EMPRESA.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Olá, vim pelo site da Patro Seguros e gostaria de solicitar uma cotação.")}`;
 
@@ -51,20 +54,15 @@ const HeroPatro = memo(() => {
           <div className="home-hero-media">
             <picture>
               <source
-                type="image/avif"
-                srcSet="/images/hero-home-480.avif 480w, /images/hero-home-960.avif 960w, /images/hero-home-1280.avif 1280w"
-                sizes="(min-width: 1024px) 43vw, 100vw"
-              />
-              <source
                 type="image/webp"
-                srcSet="/images/hero-home-480.webp 480w, /images/hero-home-960.webp 960w, /images/hero-home-1280.webp 1280w"
-                sizes="(min-width: 1024px) 43vw, 100vw"
+                srcSet={`${founders480.url} 480w, ${founders768.url} 768w, ${founders1122.url} 1122w`}
+                sizes="(min-width: 1184px) 520px, (min-width: 1024px) 43vw, calc(100vw - 64px)"
               />
               <img
-                src="/images/hero-home-1280.webp"
-                alt="Consultor da Patro Seguros realizando cotação de seguro empresarial em Guarulhos"
-                width={1280}
-                height={720}
+                src={founders1122.url}
+                alt="Roberto e Sandra, sócios da Patro Seguros, em reunião de planejamento e atendimento consultivo."
+                width={1122}
+                height={920}
                 loading="eager"
                 decoding="async"
                 className="h-full w-full object-cover"

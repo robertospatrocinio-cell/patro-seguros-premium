@@ -112,12 +112,12 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <!-- Prioridade alta reservada ao hero; o logo já é descoberto no HTML. -->
     <!-- Apenas a home usa este hero. Antecipar um único formato evita baixar
-         AVIF e WebP juntos; sem AVIF, o picture descobre o fallback WebP.
+         versões antigas e novas juntas; o picture usa a mesma seleção WebP.
          O sizes acompanha exatamente o HeroPatro, inclusive no desktop. -->
     <script>
       (function () {
         if (location.pathname !== '/' || document.getElementById('home-hero-preload')) return;
-        // A home do editor (editorHome em App.tsx) abre com texto, sem esta foto.
+        // A antecipação é reservada ao site público; o editor descobre a foto no picture.
         var host = location.hostname || '';
         var platform = String.fromCharCode(108,111,118,97,98,108,101);
         var editorZones = ['.' + platform + 'project.com', '.' + platform + 'project-dev.com',
@@ -128,11 +128,11 @@
         hero.id = 'home-hero-preload';
         hero.rel = 'preload';
         hero.as = 'image';
-        hero.type = 'image/avif';
+        hero.type = 'image/webp';
         // Sem href fixo: navegadores sem preload responsivo deixam o picture
         // escolher a imagem, em vez de baixar também a versão de 960px.
-        hero.setAttribute('imagesrcset', '/images/hero-home-480.avif 480w, /images/hero-home-960.avif 960w, /images/hero-home-1280.avif 1280w');
-        hero.setAttribute('imagesizes', '(min-width: 1024px) 43vw, 100vw');
+        hero.setAttribute('imagesrcset', '/__l5e/assets-v1/01fdb994-a0b5-4e23-b33f-1f61753fc750/patro-seguros-roberto-sandra-atendimento-consultivo-480.webp 480w, /__l5e/assets-v1/5f05befb-b8cc-44f2-9391-78e8637428ad/patro-seguros-roberto-sandra-atendimento-consultivo-768.webp 768w, /__l5e/assets-v1/adef58bc-3ec9-4108-a051-36b433ed4cf7/patro-seguros-roberto-sandra-atendimento-consultivo-1122.webp 1122w');
+        hero.setAttribute('imagesizes', '(min-width: 1184px) 520px, (min-width: 1024px) 43vw, calc(100vw - 64px)');
         hero.setAttribute('fetchpriority', 'high');
         document.head.appendChild(hero);
       })();
