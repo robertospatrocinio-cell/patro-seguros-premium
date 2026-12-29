@@ -184,6 +184,21 @@
   .patro-home .home-insurers-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Reserva só durante o carregamento. Abaixo de 1024px a introdução e o
+   gap ficam acima dos campos. No celular há mais duas linhas de 3rem
+   com gap de 1rem. As margens de #cotacao-express ficam fora da reserva. */
+.patro-home .home-quote-slot {
+  --quote-intro: 12rem;
+  --quote-extra-rows: 8rem;
+  --quote-reserve: calc(520px + var(--quote-intro) + var(--quote-extra-rows));
+}
+@media (min-width: 768px) {
+  .patro-home .home-quote-slot { --quote-extra-rows: 0rem; --quote-intro: 9rem; }
+}
+@media (min-width: 1024px) {
+  .patro-home .home-quote-slot { --quote-intro: 0rem; }
+}
+
 /* O formulário deixa de encobrir o link da faixa de seguradoras. */
 .patro-home #cotacao-express {
   margin-top: 3rem;

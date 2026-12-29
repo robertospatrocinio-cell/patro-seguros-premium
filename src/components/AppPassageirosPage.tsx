@@ -177,7 +177,7 @@ const AppPassageirosPage = ({ data }: { data: AppPageData }) => {
               <Phone className="h-5 w-5 text-primary" aria-hidden="true" /> Telefone e WhatsApp: {EMPRESA.telefone}
             </a>
           </div>
-          <img src={data.heroImage} alt={data.heroAlt} width={720} height={480} loading="eager" decoding="async" className="h-auto w-full rounded-2xl object-cover shadow-lg" />
+          <img src={data.heroImage} alt={data.heroAlt} width={720} height={480} loading="eager" fetchPriority="high" decoding="async" className="h-auto w-full rounded-2xl object-cover shadow-lg" />
         </section>
 
         {data.sections.map((s, i) => (

@@ -129,7 +129,8 @@
         hero.rel = 'preload';
         hero.as = 'image';
         hero.type = 'image/avif';
-        hero.href = '/images/hero-home-960.avif';
+        // Sem href fixo: navegadores sem preload responsivo deixam o picture
+        // escolher a imagem, em vez de baixar também a versão de 960px.
         hero.setAttribute('imagesrcset', '/images/hero-home-480.avif 480w, /images/hero-home-960.avif 960w, /images/hero-home-1280.avif 1280w');
         hero.setAttribute('imagesizes', '(min-width: 1024px) 43vw, 100vw');
         hero.setAttribute('fetchpriority', 'high');

@@ -335,8 +335,8 @@ const Index = () => {
         </section>
 
         {/* O formulário só baixa seu código ao se aproximar da tela. */}
-        <LazySection minHeight="520px" rootMargin="300px" prefetch={[loadQuickLeadForm]} placeholderId="cotacao-express">
-          <Suspense fallback={<div id="cotacao-express" style={{ minHeight: 520 }} aria-hidden="true" />}>
+        <LazySection className="home-quote-slot" minHeight="var(--quote-reserve)" rootMargin="300px" prefetch={[loadQuickLeadForm]} placeholderId="cotacao-express">
+          <Suspense fallback={<div id="cotacao-express" style={{ minHeight: "var(--quote-reserve)" }} aria-hidden="true" />}>
             <QuickLeadForm prefillInsuranceType={quickLeadInsuranceType} />
           </Suspense>
         </LazySection>

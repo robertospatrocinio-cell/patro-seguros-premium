@@ -21,6 +21,8 @@ describe("Recursos prioritários da página inicial", () => {
     const links = doc.querySelectorAll('link[rel="preload"]');
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("type")).toBe("image/avif");
+    // Sem suporte a imagesrcset no preload, só o picture deve escolher o arquivo.
+    expect(links[0].hasAttribute("href")).toBe(false);
     expect(links[0].getAttribute("fetchpriority")).toBe("high");
     const sizes = links[0].getAttribute("imagesizes");
     expect(sizes).toBe("(min-width: 1024px) 43vw, 100vw");

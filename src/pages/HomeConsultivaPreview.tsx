@@ -23,7 +23,7 @@ function ConsultativeHeader() {
   const toggle = useRef<HTMLButtonElement>(null);
   return <header className="hc-header" onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); } }}>
       <div className="hc-wrap hc-headrow">
-        <a href="#inicio" aria-label="Patro Seguros, início"><img src={COMPANY.logoPath} width="251" height="140" className="hc-logo patro-logo" alt="Patro Seguros" /></a>
+        <a href="#inicio" aria-label="Patro Seguros, início"><img src={COMPANY.logoPath} width="251" height="140" decoding="async" className="hc-logo patro-logo" alt="Patro Seguros" /></a>
         <nav id="hc-nav" aria-label="Navegação principal" className={open ? "hc-nav hc-open" : "hc-nav"}>{consultativeNav.map(([name, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{name}</a>)}</nav>
         <a className="hc-headcta" href={WHATSAPP_URL_BASE}>Fale com um consultor <ArrowUpRight size={16} aria-hidden="true" /></a>
         <button ref={toggle} type="button" className="hc-menu" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-controls="hc-nav" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
