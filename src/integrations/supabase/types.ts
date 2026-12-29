@@ -2175,16 +2175,32 @@ export type Database = {
     Functions: {
       admin_breadcrumb_rows: {
         Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Tables"]["breadcrumb_overrides"]["Row"][]
+        Returns: {
+          category_href: string | null
+          category_label: string | null
+          created_at: string
+          notes: string | null
+          pillar_href: string | null
+          pillar_label: string | null
+          slug: string
+          updated_at: string
+          updated_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "breadcrumb_overrides"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       admin_save_breadcrumb: {
         Args: {
+          p_category_href: string
+          p_category_label: string
+          p_notes: string
+          p_pillar_href: string
+          p_pillar_label: string
           p_slug: string
-          p_category_label: string | null
-          p_category_href: string | null
-          p_pillar_label: string | null
-          p_pillar_href: string | null
-          p_notes: string | null
         }
         Returns: undefined
       }
