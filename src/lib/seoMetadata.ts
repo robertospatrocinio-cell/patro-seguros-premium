@@ -1,5 +1,6 @@
 import { hubMeta, hubPath, hubSchema } from "../data/aeroportosHub";
 import { institutionalSeo } from "../data/institutionalSeo";
+import { B2B_INSURER_PAGES, CREDITO_INTENT_PAGES, GARANTIA_INTENT_PAGES, getB2bInsurerMeta } from "../data/b2bVertical";
 import { apMeta, apPath, apSchema } from "../data/airportPersonalAccidents";
 import { eoMeta, eoPath, eoSchema, eoArticlePath } from "../data/eoDiscovery";
 import { ORGANIZATION_SCHEMA } from "../config/company";
@@ -47,6 +48,7 @@ export interface Metadata {
   /** Título expandido para OG/Twitter (aceitam ~90-110 chars). Usado quando `title` foi truncado para caber em ≤60 do <title>. */
   socialTitle?: string;
   schema?: any;
+  b2bParent?: { path: string; label: string; childLabel: string };
   detailedDescription?: string;
   faqs?: { question: string; answer: string }[];
   whoNeeds?: string[];
@@ -722,6 +724,27 @@ function getMetadataForRouteInternal(pathname: string): Metadata | null {
   // Mesmo endereço no HTML estático, no canonical do React e no Open Graph.
   const canonical = getCanonicalUrl(pathname);
   const cleanPath = new URL(canonical).pathname;
+  // O HTML inicial e as prévias de compartilhamento usam os dados das páginas B2B.
+  const intent = GARANTIA_INTENT_PAGES.find(page => page.path === cleanPath)
+    ?? CREDITO_INTENT_PAGES.find(page => page.path === cleanPath);
+  const insurer = B2B_INSURER_PAGES.find(page => page.path === cleanPath);
+  const b2b = intent ? {
+    title: intent.title, description: intent.metaDescription, h1: intent.h1,
+  } : insurer ? getB2bInsurerMeta(insurer) : null;
+  const page = intent ?? insurer;
+  if (b2b && page) {
+    const garantia = page.line === "garantia";
+    return {
+      ...b2b, canonical, ogUrl: canonical, ogType: "website",
+      socialTitle: b2b.title,
+      detailedDescription: intent?.subtitle ?? page.intro,
+      b2bParent: {
+        path: garantia ? "/seguro-garantia" : "/seguro-de-credito",
+        label: garantia ? "Seguro Garantia" : "Seguro de Crédito",
+        childLabel: "navLabel" in page ? page.navLabel : page.insurer,
+      },
+    };
+  }
   const material = materiais.find((item) => item.href === cleanPath);
   if (material) return {
     title: material.title,

@@ -57,9 +57,10 @@ const B2bIntentPageTemplate = ({ page }: Props) => {
 
   return (
     <>
-      <PageMeta title={page.title} description={page.metaDescription} />
+      <PageMeta title={page.title} description={page.metaDescription} absoluteTitle />
       <FAQSchema faqs={page.faqs} />
       <ServiceSchema
+        scope="national"
         name={page.h1}
         serviceType={parentLabel}
         description={page.metaDescription}

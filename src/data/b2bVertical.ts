@@ -491,7 +491,7 @@ export const CREDITO_INTENT_PAGES: B2bIntentPage[] = [
     path: "/seguro-de-credito-industria",
     line: "credito",
     navLabel: "Indústria",
-    title: "Seguro de Crédito para Indústrias | Proteção contra Inadimplência",
+    title: "Seguro de Crédito para Indústrias | Vendas a Prazo",
     metaDescription:
       "Seguro de Crédito para indústrias que vendem a prazo para distribuidores, atacadistas e varejo. Cotação pela Patro Seguros.",
     h1: "Seguro de Crédito para indústrias",
@@ -1119,6 +1119,14 @@ export const CREDITO_HUB_FAQS: B2bFaq[] = [
       "Geralmente é calculado como um percentual do faturamento a prazo protegido, ajustado por risco. Varia por seguradora, perfil da empresa e composição da carteira.",
   },
 ];
+
+export function getB2bInsurerMeta(page: B2bInsurerPage) {
+  return {
+    title: `${page.insurer} ${page.lineLabel} | Cotação pela Patro`,
+    description: `Cotação de ${page.lineLabel} com ${page.insurer} intermediada pela Patro Seguros. Empresas em Guarulhos, São Paulo e todo o Brasil.`,
+    h1: `${page.lineLabel} ${page.insurer} com atendimento da Patro Seguros`,
+  };
+}
 
 export const getIntentPage = (slug: string) =>
   [...GARANTIA_INTENT_PAGES, ...CREDITO_INTENT_PAGES].find((p) => p.slug === slug)!;

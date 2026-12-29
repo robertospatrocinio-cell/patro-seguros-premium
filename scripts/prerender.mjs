@@ -94,6 +94,11 @@ function escapeHtml(text) {
 }
 
 function buildSeoBlock(route, metadata, eoCrumbs) {
+  // As páginas B2B já têm o título e a introdução publicados no React.
+  // Reutilize-os também antes da montagem, sem um segundo título oculto.
+  if (metadata.b2bParent && metadata.detailedDescription) {
+    return `<main class="container mx-auto px-4 py-16"><h1>${escapeHtml(metadata.h1)}</h1><p>${escapeHtml(metadata.detailedDescription)}</p></main>`;
+  }
   if (eoCrumbs) {
     const content = SEO_CONTENT[route];
     const trail = eoCrumbs.map((c, i) => i === eoCrumbs.length - 1
@@ -463,6 +468,13 @@ async function run() {
           ? metadata.h1
           : humanize(s);
       crumbs.push({ name, url: `${BASE}${acc}` });
+    }
+    if (metadata.b2bParent) {
+      const { label, path: parentPath, childLabel } = metadata.b2bParent;
+      crumbs.splice(1, crumbs.length - 1,
+        { name: label, url: `${BASE}${parentPath}` },
+        { name: childLabel, url: metadata.canonical },
+      );
     }
     if (route === eoPath) {
       crumbs.splice(1, crumbs.length - 1,

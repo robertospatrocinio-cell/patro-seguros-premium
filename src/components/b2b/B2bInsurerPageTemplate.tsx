@@ -17,6 +17,7 @@ import {
 import { CANONICAL_BASE_URL } from "@/lib/canonical";
 import {
   B2bInsurerPage,
+  getB2bInsurerMeta,
   TRANSPARENCY_NOTICE,
   GARANTIA_HUB_PATH,
   CREDITO_HUB_PATH,
@@ -34,9 +35,7 @@ const B2bInsurerPageTemplate = ({ page }: Props) => {
   const isGarantia = page.line === "garantia";
   const parentHub = isGarantia ? GARANTIA_HUB_PATH : CREDITO_HUB_PATH;
   const parentLocal = isGarantia ? GARANTIA_LOCAL_PATH : CREDITO_LOCAL_PATH;
-  const title = `${page.insurer} ${page.lineLabel} | Cotação pela Patro`;
-  const description = `Cotação de ${page.lineLabel} com ${page.insurer} intermediada pela Patro Seguros. Empresas em Guarulhos, São Paulo e todo o Brasil.`;
-  const h1 = `${page.lineLabel} ${page.insurer} com atendimento da Patro Seguros`;
+  const { title, description, h1 } = getB2bInsurerMeta(page);
   const whatsappOrigem = `b2b_${page.line}_${page.slug}`;
   const whatsappUrl = buildWhatsAppUrl({
     origem: whatsappOrigem,
@@ -47,9 +46,10 @@ const B2bInsurerPageTemplate = ({ page }: Props) => {
 
   return (
     <>
-      <PageMeta title={title} description={description} />
+      <PageMeta title={title} description={description} absoluteTitle />
       <FAQSchema faqs={page.faqs} />
       <ServiceSchema
+        scope="national"
         name={h1}
         serviceType={page.lineLabel}
         description={description}

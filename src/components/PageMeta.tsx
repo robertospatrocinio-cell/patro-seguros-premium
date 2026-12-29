@@ -53,7 +53,7 @@ const PageMeta = ({ title, description, noindex = false, errorPage = false, abso
     }
     const shouldAppendBrand =
       !absoluteTitle &&
-      !/patro seguros/i.test(resolvedTitle) &&
+      !/\bpatro seguros\b|\|\s*patro\s*$/i.test(resolvedTitle) &&
       resolvedTitle.length + TITLE_SUFFIX.length <= MAX_TITLE_LENGTH;
     const fullTitle = shouldAppendBrand ? `${resolvedTitle}${TITLE_SUFFIX}` : resolvedTitle;
     
