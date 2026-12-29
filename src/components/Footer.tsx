@@ -27,7 +27,7 @@ const Footer = memo(() => {
                 height={140}
                 loading="lazy"
                 decoding="async"
-                className="h-16 w-auto object-contain brightness-200"
+                className="patro-logo h-28 w-auto object-contain brightness-200"
               />
             </SmartLink>
             <p className="text-[13px] mb-6 leading-relaxed max-w-xs text-white/70">

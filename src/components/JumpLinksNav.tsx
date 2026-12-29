@@ -167,8 +167,10 @@ const JumpLinksNav = ({ links }: JumpLinksNavProps) => {
       const prefersReduced =
         typeof window !== "undefined" &&
         window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      const top =
-        target.getBoundingClientRect().top + window.pageYOffset - 96;
+      const nav = navRef.current;
+      const stickyOffset = nav ? parseFloat(window.getComputedStyle(nav).top) || 0 : 0;
+      const top = target.getBoundingClientRect().top + window.pageYOffset
+        - stickyOffset - (nav?.offsetHeight ?? 0) - 8;
       window.scrollTo({
         top,
         behavior: prefersReduced ? "auto" : "smooth",
@@ -194,7 +196,7 @@ const JumpLinksNav = ({ links }: JumpLinksNavProps) => {
     <nav
       aria-label="Ir para a seção"
       ref={navRef}
-      className="sticky top-16 z-30 border-b border-border/60 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
+      className="sticky top-[6.125rem] z-30 border-b border-border/60 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70"
     >
       <div className="container mx-auto px-4 py-3 flex flex-nowrap md:flex-wrap gap-2 text-sm overflow-x-auto md:overflow-visible scroll-smooth">
         <span className="text-muted-foreground mr-1 py-1">Nesta página:</span>

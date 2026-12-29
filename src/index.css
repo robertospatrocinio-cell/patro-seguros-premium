@@ -145,7 +145,7 @@
  * `-heading` id convention (validated by scripts/validate-jumplinks.mjs).
  * Give them a scroll-margin so native URL-fragment navigation, browser
  * "Find on page" jumps, and screen-reader region jumps land BELOW the
- * sticky header (h-16 = 64px) + JumpLinksNav bar (~48px). Without this,
+ * sticky header (98px) + JumpLinksNav bar (~48px). Without this,
  * hash deep-links land visually behind the sticky UI even though focus
  * is on the correct element.
  */
@@ -224,19 +224,25 @@ main {
   border-bottom: 1px solid hsl(var(--gold) / 65%);
   box-shadow: 0 6px 24px -20px rgb(19 38 62 / 30%);
 }
-.patro-site-header nav[aria-label="Navegação principal"] > a img {
-  height: 3.5rem;
-  width: auto;
-  transform-origin: left center;
+.patro-logo {
+  transform-origin: left top;
   transition: transform 250ms ease;
 }
+footer .patro-logo {
+  transform-origin: center;
+}
+.patro-site-footer .patro-logo {
+  transform-origin: left bottom;
+}
 @media (hover: hover) and (pointer: fine) {
-  .patro-site-header nav[aria-label="Navegação principal"] > a:hover img {
-    transform: scale(1.75);
+  .patro-logo:hover {
+    position: relative;
+    z-index: 50;
+    transform: scale(1.5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .patro-site-header nav[aria-label="Navegação principal"] > a img {
+  .patro-logo {
     transition: none;
   }
 }

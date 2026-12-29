@@ -302,8 +302,8 @@ const Header = memo(() => {
 
       <div className="bg-background/95 md:backdrop-blur-xl border-b border-border/40 min-h-[64px]">
         <div className="container mx-auto px-4">
-          <nav className="flex items-center justify-between h-16" aria-label="Navegação principal">
-            <SmartLink to="/" className="flex items-center relative z-[60]" onClick={() => window.scrollTo(0,0)}>
+          <nav className="flex items-center justify-between min-h-16" aria-label="Navegação principal">
+            <SmartLink to="/" className="flex min-w-0 items-center relative z-[60]" onClick={() => window.scrollTo(0,0)}>
               <img
                 src={logoFull}
                 alt="Patro Seguros Guarulhos - Corretora de Seguros"
@@ -311,7 +311,7 @@ const Header = memo(() => {
                 height={140}
                 decoding="async"
                 loading="eager"
-                className="h-16 md:h-20 w-auto object-contain relative z-50 transition-all"
+                className="patro-logo h-[6.125rem] w-auto object-contain"
               />
             </SmartLink>
 

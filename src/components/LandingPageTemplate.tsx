@@ -88,9 +88,9 @@ const LandingPageTemplate = ({
 
       {/* Minimal header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b">
-        <div className="container mx-auto px-4 flex items-center justify-between h-14">
+        <div className="container mx-auto px-4 flex items-center justify-between h-[4.375rem]">
           <Link to="/">
-            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={251} height={140} className="h-10 w-auto" loading="eager" decoding="async" />
+            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={251} height={140} className="patro-logo h-[4.375rem] w-auto" loading="eager" decoding="async" />
           </Link>
           <a href={`tel:${EMPRESA.telefone.replace(/\D/g, '')}`} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             <Phone className="h-4 w-4" /> {EMPRESA.telefone}
@@ -98,7 +98,7 @@ const LandingPageTemplate = ({
         </div>
       </header>
 
-      <main id="main-content" className="pt-14">
+      <main id="main-content" className="pt-[4.375rem]">
         {/* HERO — Above the fold */}
         <section className="relative gradient-hero overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,hsla(215,100%,60%,0.15),transparent)]" />
@@ -389,7 +389,7 @@ const LandingPageTemplate = ({
         {/* Mini footer */}
         <footer className="py-8 bg-background border-t">
           <div className="container mx-auto px-4 text-center">
-            <img src={logoUrl} alt="Patro Seguros" width={251} height={140} loading="lazy" decoding="async" className="h-8 w-auto mx-auto mb-3" />
+            <img src={logoUrl} alt="Patro Seguros" width={251} height={140} loading="lazy" decoding="async" className="patro-logo h-14 w-auto mx-auto mb-4" />
             <p className="text-[11px] text-muted-foreground">
               Patro Corretora de Seguros — SUSEP nº 212113511 — Guarulhos/SP
             </p>

@@ -77,9 +77,9 @@ const LandingAlice = () => {
 
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-lg border-b">
-        <div className="container mx-auto px-4 flex items-center justify-between h-14">
+        <div className="container mx-auto px-4 flex items-center justify-between h-[4.375rem]">
           <Link to="/">
-            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={180} height={40} loading="eager" decoding="sync" {...({ fetchpriority: "high" } as any)} className="h-10" />
+            <img src={logoUrl} alt="Patro Seguros Guarulhos - Corretora de Seguros" width={251} height={140} loading="eager" decoding="sync" {...({ fetchpriority: "high" } as any)} className="patro-logo h-[4.375rem] w-auto" />
           </Link>
           <a href="tel:1151997500" className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             <Phone className="h-4 w-4" /> (11) 5199-7500
@@ -87,7 +87,7 @@ const LandingAlice = () => {
         </div>
       </header>
 
-      <main className="pt-14">
+      <main className="pt-[4.375rem]">
         {/* HERO */}
         <section className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, hsl(340,40%,18%) 0%, hsl(340,50%,25%) 50%, hsl(350,40%,20%) 100%)" }}>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,hsla(340,80%,55%,0.15),transparent)]" />
@@ -351,7 +351,7 @@ const LandingAlice = () => {
         {/* Footer */}
         <footer className="py-8 bg-background border-t">
           <div className="container mx-auto px-4 text-center">
-            <img src={logoUrl} alt="Patro Seguros" width={144} height={32} loading="lazy" decoding="async" className="h-8 mx-auto mb-3" />
+            <img src={logoUrl} alt="Patro Seguros" width={251} height={140} loading="lazy" decoding="async" className="patro-logo h-14 w-auto mx-auto mb-4" />
             <p className="text-[11px] text-muted-foreground">
               Patro Corretora de Seguros — SUSEP nº 212113511 — Guarulhos/SP
             </p>
