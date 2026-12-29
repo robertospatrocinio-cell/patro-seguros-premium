@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { openQuote, sealQuote } from "../_shared/quote-resume.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
@@ -127,6 +128,18 @@ serve(async (req) => {
     }
 
     const body = await req.json();
+    // Sharing never reads or modifies a stored draft, even if an ID is supplied.
+    if (body?.action === "seal-quote" || body?.action === "open-quote") {
+      const headers = { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" };
+      try {
+        const result = body.action === "seal-quote"
+          ? { token: await sealQuote(body.values, body.step) }
+          : await openQuote(body.token);
+        return new Response(JSON.stringify(result), { headers });
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid or expired quote" }), { status: 400, headers });
+      }
+    }
     const id = typeof body.id === "string" && UUID_RE.test(body.id) ? body.id : null;
     if (id && !(await ownsDraft(id, body.update_token))) {
       return new Response(JSON.stringify({ error: "Draft authorization required" }), {

@@ -1,4 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
+import { sealQuote } from "../_shared/quote-resume.ts";
+
+function htmlText(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -45,17 +50,10 @@ Deno.serve(async (req) => {
     for (const candidate of (candidates || [])) {
       if (!candidate.email) continue;
 
-      const payload = { 
-        values: candidate.data, 
-        step: candidate.current_step, 
-        timestamp: Date.now(),
-        nonce: Math.random().toString(36).substring(7) 
-      };
-      const resumeLink = `${Deno.env.get("PUBLIC_URL") || 'https://www.patroseguros.com.br'}/cotacao?resume=${btoa(JSON.stringify(payload))}`;
-
-      // Call the existing email sending function or use a direct mailer
-      // For this demo, we'll use a mocked call to send-form-email or similar
       try {
+        const token = await sealQuote(candidate.data, candidate.current_step);
+        const site = new URL(Deno.env.get("PUBLIC_URL") || "https://www.patroseguros.com.br");
+        const resumeLink = `${site.origin}/cotacao#retomar=${token}`;
         const emailResponse = await fetch(
           `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-form-email`,
           {
@@ -70,9 +68,9 @@ Deno.serve(async (req) => {
               textBody: `Olá ${candidate.name || 'cliente'},\n\nNotamos que você iniciou uma cotação de ${candidate.insurance_type || 'seguro'} mas não finalizou.\n\nClique aqui para continuar de onde parou: ${resumeLink}\n\nAtenciosamente,\nEquipe Patro Seguros`,
               htmlBody: `
                 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-                  <h2 style="color: #00468c;">Ficou alguma dúvida, ${candidate.name || 'cliente'}?</h2>
-                  <p>Notamos que você iniciou uma simulação de <strong>${candidate.insurance_type || 'seguro'}</strong> mas não chegou a finalizar.</p>
-                  <p>Salvamos seu progresso! Você pode continuar exatamente de onde parou clicando no botão abaixo:</p>
+                  <h2 style="color: #00468c;">Ficou alguma dúvida, ${htmlText(candidate.name || 'cliente')}?</h2>
+                  <p>Notamos que você iniciou uma simulação de <strong>${htmlText(candidate.insurance_type || 'seguro')}</strong> mas não chegou a finalizar.</p>
+                  <p>Para retomar a cotação, use o botão abaixo. Não encaminhe o link: quem tiver acesso a ele poderá ver os dados preenchidos.</p>
                   <div style="text-align: center; margin: 30px 0;">
                     <a href="${resumeLink}" style="background-color: #00468c; color: white; padding: 14px 28px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Continuar Minha Cotação</a>
                   </div>

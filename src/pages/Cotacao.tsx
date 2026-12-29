@@ -1,4 +1,5 @@
-import { useState, useEffect, Fragment, useCallback, memo } from "react";
+import { useState, useEffect, useRef, Fragment, useCallback, memo } from "react";
+import { prepareWhatsApp, readProgress, restoreQuote, takeQuoteLink } from "@/lib/quoteResume";
 import { supabase } from "@/integrations/supabase/client";
 import { debounce } from "@/lib/debounce";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
@@ -143,47 +144,13 @@ const Cotacao = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(1);
   const [partialId, setPartialId] = useState<string | null>(() => localStorage.getItem("partial_quote_id"));
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [assetData, setAssetData] = useState<Record<string, string>>({});
   const updateAsset = (k: string, v: string) =>
     setAssetData((prev) => ({ ...prev, [k]: v }));
-
-  // Handle magic link resumption with security checks
-  useEffect(() => {
-    const resumeData = searchParams.get("resume");
-    if (resumeData) {
-      try {
-        const decoded = JSON.parse(atob(resumeData));
-        
-        // Security checks: Expiration (24h) and hash verification
-        const now = Date.now();
-        const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours
-        
-        if (!decoded.timestamp || (now - decoded.timestamp) > EXPIRATION_TIME) {
-          toast.error("Este link de retomada expirou por segurança.");
-          searchParams.delete("resume");
-          setSearchParams(searchParams);
-          return;
-        }
-
-        if (decoded && decoded.values) {
-          Object.keys(decoded.values).forEach((key) => {
-            form.setValue(key as any, decoded.values[key]);
-          });
-          if (decoded.step) setStep(decoded.step);
-          
-          // Clear param from URL after loading to make it "single use" per session
-          searchParams.delete("resume");
-          setSearchParams(searchParams);
-          
-          toast.success("Progresso retomado com segurança!");
-        }
-      } catch (e) {
-        console.error("Error decoding resume link", e);
-        toast.error("Link de retomada inválido.");
-      }
-    }
-  }, [searchParams]);
+  const pendingResume = useRef<ReturnType<typeof restoreQuote> | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
 
   const VALID_TYPES = ["auto","vida","residencial","viagem","saude","empresarial","frota","rc","outros", "planos-de-saude", "agronegocio", "seguro-celular", "seguro-transporte", "seguro-fianca"] as const;
   const tipoParam = (searchParams.get("tipo") || "").toLowerCase();
@@ -217,24 +184,37 @@ const Cotacao = () => {
     },
   });
 
-  // Load saved progress
+  // Never mix an incoming snapshot with a draft already saved on this device.
   useEffect(() => {
+    const link = takeQuoteLink();
+    if (link) pendingResume.current = restoreQuote(link);
+    if (pendingResume.current) {
+      let active = true;
+      setRestoring(true);
+      setPartialId(null);
+      pendingResume.current.then(({ values, step: savedStep }) => {
+        if (!active) return;
+        form.reset(values);
+        setStep(savedStep);
+        toast.info("Confira os dados do link antes de enviar a cotação.");
+      }).catch(() => {
+        if (active) toast.error("Não foi possível abrir o link. Ele pode ter expirado ou estar indisponível.");
+      }).finally(() => {
+        if (active) setRestoring(false);
+      });
+      return () => { active = false; };
+    }
     const savedProgress = localStorage.getItem("cotacao_progress");
     if (savedProgress) {
       try {
-        const { values, step: savedStep } = JSON.parse(savedProgress);
-        // Only restore if it's the same insurance type or if no type was specified in URL
+        const { values, step: savedStep } = readProgress(JSON.parse(savedProgress));
         if (!tipoParam || values.insuranceType === initialType) {
-          Object.keys(values).forEach((key) => {
-            form.setValue(key as any, values[key]);
-          });
+          form.reset(values);
           setStep(savedStep);
-          toast.info("Retomamos seu progresso de onde você parou!", {
-            duration: 4000
-          });
+          toast.info("Retomamos seu progresso de onde você parou!", { duration: 4000 });
         }
-      } catch (e) {
-        console.error("Error restoring progress", e);
+      } catch {
+        // Ignore invalid local data without logging personal information.
       }
     }
   }, []);
@@ -270,7 +250,8 @@ const Cotacao = () => {
     const currentValues = form.getValues();
     const updatedValues = { ...currentValues, [fieldName]: value };
     
-    // Immediate local save
+    // A newly imported snapshot must not reuse the previous draft after a reload.
+    if (pendingResume.current && !partialId) localStorage.removeItem("partial_quote_id");
     localStorage.setItem("cotacao_progress", JSON.stringify({ values: updatedValues, step }));
     
     // Cloud save if we have enough identifying info
@@ -401,7 +382,7 @@ const Cotacao = () => {
         event_category: "cotacao",
         origem: "cotacao_formulario_etapas",
         tipo_de_seguro: values.insuranceType,
-        url_destino: waUrl,
+        url_destino: waUrl.split(/[?#]/, 1)[0],
       });
     } catch {
       /* noop */
@@ -539,7 +520,8 @@ const Cotacao = () => {
 
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                      {step === 1 && (
+                      {restoring && <p role="status">Abrindo sua cotação…</p>}
+                      {!restoring && step === 1 && (
                         <div className="animate-in fade-in slide-in-from-right-4 duration-300">
                           <FormField
                             control={form.control}
@@ -735,22 +717,29 @@ const Cotacao = () => {
                               variant="outline" 
                               size="sm"
                               className="w-full text-xs font-medium border-dashed text-slate-500"
-                              onClick={() => {
-                                const values = form.getValues();
-                                const payload = { 
-                                  values, 
-                                  step, 
-                                  timestamp: Date.now(),
-                                  nonce: Math.random().toString(36).substring(7) 
-                                };
-                                const resumeLink = `${window.location.origin}${window.location.pathname}?resume=${btoa(JSON.stringify(payload))}`;
-                                const waLink = `https://wa.me/?text=${encodeURIComponent(`Aqui está o link seguro (válido por 24h) para você retomar sua cotação na Patro Seguros: ${resumeLink}`)}`;
-                                window.open(waLink, "_blank");
-                                toast.success("Link de retomada seguro enviado para o WhatsApp!");
+                              disabled={sharing || isSubmitting}
+                              aria-describedby="aviso-retomada"
+                              onClick={async () => {
+                                const tab = window.open("about:blank", "_blank");
+                                if (tab) tab.opener = null;
+                                setSharing(true);
+                                try {
+                                  const url = await prepareWhatsApp(form.getValues(), step);
+                                  if (tab && !tab.closed) tab.location.replace(url);
+                                  else if (!tab) window.location.assign(url);
+                                } catch {
+                                  tab?.close();
+                                  toast.error("Não foi possível criar o link. Seus dados continuam no formulário.");
+                                } finally {
+                                  setSharing(false);
+                                }
                               }}
                             >
-                              Enviar link para continuar no WhatsApp
+                              {sharing ? "Preparando link…" : "Enviar link para continuar no WhatsApp"}
                             </Button>
+                            <p id="aviso-retomada" className="text-xs text-slate-600">
+                              Quem tiver o link poderá ver seus dados de contato e observações por 24 horas. Envie apenas para você.
+                            </p>
 
                             <Button type="submit" size="lg" className="w-full h-14 text-lg font-bold shadow-xl shadow-primary/20" disabled={isSubmitting}>
                               {isSubmitting ? "Enviando..." : "Receber Cotação no WhatsApp"}
