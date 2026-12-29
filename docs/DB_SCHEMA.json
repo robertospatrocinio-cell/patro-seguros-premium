@@ -4339,12 +4339,12 @@
       "roles": [
         "authenticated"
       ],
-      "using": "(auth.uid() = user_id)",
+      "using": "(( SELECT auth.uid() AS uid) = user_id)",
       "policy": "Users can update their notifications",
       "tabela": "crm_notifications",
       "comando": "UPDATE",
       "permissiva": "PERMISSIVE",
-      "with_check": "(auth.uid() = user_id)"
+      "with_check": "(( SELECT auth.uid() AS uid) = user_id)"
     },
     {
       "roles": [
@@ -5241,7 +5241,7 @@
       "trigger": "set_tasks_updated_at"
     }
   ],
-  "gerado_em": "2026-12-29T13:41:18.179127+00:00",
+  "gerado_em": "2026-12-29T14:02:11.055184+00:00",
   "rls_ativo": {
     "leads": true,
     "tasks": true,
@@ -5615,5 +5615,5 @@
     }
   ],
   "triggers_auth_users": [],
-  "geckoai_sincronizado_em": "2026-12-29T13:41:21.989Z"
+  "geckoai_sincronizado_em": "2026-12-29T14:02:14.313Z"
 }
